@@ -1,10 +1,10 @@
-import { CATEGORIES, COUNTIES, ORIGIN_LEVELS, type ShopFilters } from "@/lib/types";
+import { COUNTIES, ORIGIN_LEVELS, type Category, type ShopFilters } from "@/lib/types";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import { Select } from "./ui/Select";
 
-// 用一般的 GET 表單，不需要前端 JavaScript 也能搜尋
-export function SearchForm({ filters = {} }: { filters?: ShopFilters }) {
+// 用一般的 GET 表單，不需要前端 JavaScript 也能搜尋（完整篩選在 M4 做）
+export function SearchForm({ filters = {}, categories = [] }: { filters?: ShopFilters; categories?: Category[] }) {
   return (
     <form action="/search" method="get" className="grid items-end gap-3 sm:grid-cols-[1fr_auto_auto_auto_auto]">
       <Input
@@ -13,15 +13,15 @@ export function SearchForm({ filters = {} }: { filters?: ShopFilters }) {
         label="關鍵字"
         hideLabel
         defaultValue={filters.q}
-        placeholder="輸入店名或商品，例如：毛巾"
+        placeholder="找台灣製造的店家或商品"
       />
       <Select
         name="category"
-        label="分類"
+        label="類別"
         hideLabel
-        defaultValue={filters.category ?? ""}
-        placeholder="所有分類"
-        options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+        defaultValue={filters.categories?.[0] ?? ""}
+        placeholder="所有類別"
+        options={categories.filter((c) => c.parent_slug).map((c) => ({ value: c.slug, label: c.name }))}
       />
       <Select
         name="county"
@@ -35,7 +35,7 @@ export function SearchForm({ filters = {} }: { filters?: ShopFilters }) {
         name="origin"
         label="產地等級"
         hideLabel
-        defaultValue={filters.origin ?? ""}
+        defaultValue={filters.origins?.[0] ?? ""}
         placeholder="所有產地等級"
         options={Object.entries(ORIGIN_LEVELS).map(([value, label]) => ({ value, label }))}
       />

@@ -1,26 +1,27 @@
 import Link from "next/link";
-import type { Shop } from "@/lib/types";
+import { ORIGIN_VERIFICATIONS, type Shop } from "@/lib/types";
 import { cardClass } from "./ui/Card";
 import { OriginBadge } from "./ui/OriginBadge";
 import { cx } from "./ui/cx";
 
-export function ShopCard({ shop }: { shop: Shop }) {
+export function ShopCard({ shop, categoryNames }: { shop: Shop; categoryNames?: Map<string, string> }) {
   return (
     <Link
       href={`/shops/${shop.slug}`}
       className={cx(cardClass, "block transition-colors hover:border-border-strong")}
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-semibold text-text">{shop.name}</h3>
-        <OriginBadge level={shop.origin_level} />
+      <h3 className="font-semibold text-text">{shop.name}</h3>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {shop.origin_levels.map((o) => (
+          <OriginBadge key={o} level={o} />
+        ))}
       </div>
-      {shop.description && (
-        <p className="mt-2 line-clamp-2 text-sm text-text-muted">{shop.description}</p>
-      )}
+      {shop.description && <p className="mt-2 line-clamp-2 text-sm text-text-muted">{shop.description}</p>}
       <p className="mt-3 text-xs text-text-muted">
-        {shop.category}
+        {shop.categories.map((c) => categoryNames?.get(c) ?? c).join("、")}
         {shop.county ? `．${shop.county}` : ""}
-        {shop.is_verified ? "．已認證店家" : ""}
+        {`．${ORIGIN_VERIFICATIONS[shop.origin_verification]}`}
+        {shop.confirmed_via ? "" : "．未確認"}
       </p>
     </Link>
   );

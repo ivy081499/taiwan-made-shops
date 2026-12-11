@@ -17,7 +17,7 @@ export default function AboutPage() {
         ))}
       </ul>
       <p className="text-sm text-text-muted">
-        目前產地等級由店家或收錄者申報，之後會加入使用者評論的「產地可信度」分數。
+        產地另外標示可信度：官方驗證（對得上政府 MIT 微笑標章資料）、有證據、店家標示。之後會加入路人評論，顯示回報「和標示一樣」的比例。
       </p>
     </div>
   );

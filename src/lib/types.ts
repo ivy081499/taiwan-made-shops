@@ -1,15 +1,42 @@
-// 產地四類，與 docs/DECISIONS.md、docs/sql/0001 的 origin_level 一致
+// 畫面用的資料型別，欄位照 docs/sql/0001_stage1_shops.sql。
+// TODO(待定)：Supabase 登入後用 `npx supabase gen types` 產生 src/lib/database.types.ts，再把這裡改成從它推導。
+
+// 產地四類，與 docs/DECISIONS.md、SQL 的 origin_level 一致
 export const ORIGIN_LEVELS = {
   made_in_taiwan: "台灣製造",
   processed_in_taiwan: "台灣加工",
   taiwan_brand: "台灣品牌、國外製造",
   not_taiwan: "非台灣製造",
 } as const;
-
 export type OriginLevel = keyof typeof ORIGIN_LEVELS;
 
-export const CATEGORIES = ["日用品"] as const;
-export type Category = (typeof CATEGORIES)[number];
+// 可信度三級：官方驗證 > 有證據 > 店家自述（畫面上寫「店家標示」，不用「認證」「保證」）
+export const ORIGIN_VERIFICATIONS = {
+  official: "官方驗證",
+  evidence: "有證據",
+  self_declared: "店家標示",
+} as const;
+export type OriginVerification = keyof typeof ORIGIN_VERIFICATIONS;
+
+// 角色可多選：店家、製造商
+export const SHOP_ROLES = {
+  store: "店家",
+  maker: "製造商",
+} as const;
+export type ShopRole = keyof typeof SHOP_ROLES;
+
+export type ShopStatus = "pending" | "published" | "hidden" | "rejected";
+export type DataSource = "manual" | "seed_sheet" | "gov_mit" | "user" | "shop_owner";
+export type ConfirmedVia = "admin" | "claim" | "gov_data";
+
+// 搜尋排序；預設是可信度（DECISIONS 12/11）
+export const SORTS = {
+  credibility: "可信度",
+  rating: "評價",
+  distance: "距離",
+  newest: "最新",
+} as const;
+export type SortKey = keyof typeof SORTS;
 
 export const COUNTIES = [
   "基隆市", "臺北市", "新北市", "桃園市", "新竹市", "新竹縣", "苗栗縣",
@@ -17,26 +44,68 @@ export const COUNTIES = [
   "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "臺東縣", "澎湖縣", "金門縣", "連江縣",
 ] as const;
 
+export type Category = {
+  slug: string;
+  name: string;
+  parent_slug: string | null;
+  sort: number;
+};
+
+// 公開頁面讀得到的店家欄位
 export type Shop = {
   id: string;
   slug: string;
   name: string;
+  roles: ShopRole[];
   description: string | null;
-  category: Category;
+  categories: string[];
   county: string | null;
   address: string | null;
+  google_maps_url: string | null;
+  latitude: number | null;
+  longitude: number | null;
   website: string | null;
-  social_links: Record<string, string>;
-  origin_level: OriginLevel;
+  is_online_only: boolean;
+  origin_levels: OriginLevel[];
+  origin_verification: OriginVerification;
+  tax_id: string | null;
+  company_name: string | null;
+  registered_address: string | null;
+  data_sources: DataSource[];
   origin_note: string | null;
-  is_verified: boolean;
-  status: "published" | "pending" | "hidden";
+  evidence_url: string | null;
+  confirmed_via: ConfirmedVia | null;
+  confirmed_at: string | null;
+  status: ShopStatus;
+  created_at: string;
+};
+
+export type Product = {
+  id: string;
+  shop_id: string;
+  slug: string;
+  name: string;
+  brand: string | null;
+  model: string | null;
+  category: string;
+  description: string | null;
+  origin_level: OriginLevel;
+  origin_verification: OriginVerification;
+  origin_note: string | null;
+  product_url: string | null;
+  price_twd: number | null;
+  image_path: string | null;
+  status: ShopStatus;
   created_at: string;
 };
 
 export type ShopFilters = {
   q?: string;
-  category?: string;
+  categories?: string[];
   county?: string;
-  origin?: string;
+  origins?: OriginLevel[];
+  roles?: ShopRole[];
+  minVerify?: OriginVerification;
+  sort?: SortKey;
+  page?: number;
 };

@@ -11,7 +11,7 @@ Supabase 專案在 M0 已建好並 link。
 2. 把 docs/sql/0001 複製到 supabase/migrations/（檔名不變）。這一步只推 0001：先只把 0001 放進 supabase/migrations/，用 npx supabase db push 推上去（0002～0004 留在 docs/sql/，到該里程碑再放進來推）。
 3. 產生 TypeScript 型別到 src/lib/database.types.ts，刪掉 lib/types.ts 裡重複的定義。
 4. src/lib/data/shops.ts 改從 Supabase 讀；沒設環境變數時用 sample-data 當備援。
-5. 把 docs/sql/tests/smoke.sql 裡跟 0001 有關的檢查，改寫成 vitest 整合測試，用 npx supabase start 起本機資料庫跑（需要 Docker；Mac 沒有 Docker 就先只在雲端專案跑 smoke.sql 並回報）。
+5. 把 docs/sql/tests/smoke.sql 裡跟 0001 有關的檢查，改寫成 vitest 整合測試。本機資料庫用 PGlite（WebAssembly 版 PostgreSQL，不需要 Docker）：`tests/db/sql.test.mjs`，`npm test` 會一起跑，也會檢查 docs/sql/tests 三個檔的預期錯誤數。
 ```
 
 驗收：
