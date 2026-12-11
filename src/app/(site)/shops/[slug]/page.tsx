@@ -8,6 +8,7 @@ import { OriginBadge } from "@/components/ui/OriginBadge";
 import { getCategories } from "@/lib/data/categories";
 import { getShopBySlug } from "@/lib/data/shops";
 import { ORIGIN_VERIFICATIONS, SHOP_ROLES } from "@/lib/types";
+import { EXTERNAL_REL, safeExternalHref } from "@/lib/validation/url";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,6 +23,7 @@ export default async function ShopPage({ params }: Props) {
   const shop = await getShopBySlug(slug);
   if (!shop) notFound();
   const categoryName = new Map((await getCategories()).map((c) => [c.slug, c.name]));
+  const website = safeExternalHref(shop.website);
 
   return (
     <article className="flex flex-col gap-6">
@@ -63,12 +65,12 @@ export default async function ShopPage({ params }: Props) {
               <dd>{shop.address}</dd>
             </div>
           )}
-          {shop.website && (
+          {website && (
             <div>
               <dt className="text-text-muted">網站</dt>
               <dd>
-                <a href={shop.website} target="_blank" rel="nofollow ugc noopener noreferrer" className="break-all text-primary-strong underline">
-                  {shop.website}
+                <a href={website} target="_blank" rel={EXTERNAL_REL} className="break-all text-primary-strong underline">
+                  {website}
                 </a>
               </dd>
             </div>

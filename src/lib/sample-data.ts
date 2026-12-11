@@ -1,4 +1,4 @@
-import type { Category, Product, Shop } from "./types";
+import type { Category, Certification, Product, Shop, ShopLink } from "./types";
 
 // 範例資料：還沒接上 Supabase 前，畫面用這些顯示。店家都是虛構的，正式上線前會換成政府 MIT 資料。
 
@@ -110,5 +110,57 @@ export const SAMPLE_PRODUCTS: Product[] = [
     image_path: null,
     status: "published",
     created_at: "2026-12-11T00:00:00Z",
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000102",
+    shop_id: "00000000-0000-4000-8000-000000000003",
+    slug: "sample-cutting-board",
+    name: "檜木砧板（範例）",
+    brand: "範例廚房",
+    model: "CB-30",
+    category: "cookware",
+    description: "台灣製造的砧板（範例資料）。",
+    origin_level: "made_in_taiwan",
+    origin_verification: "evidence",
+    origin_note: "附工廠照片（範例）",
+    product_url: "https://example.com/cutting-board",
+    price_twd: 680,
+    image_path: null,
+    status: "published",
+    created_at: "2026-12-10T00:00:00Z",
+  },
+];
+
+export const SAMPLE_CERTIFICATIONS: Certification[] = [
+  {
+    id: "00000000-0000-4000-8000-000000000201",
+    shop_id: "00000000-0000-4000-8000-000000000001",
+    product_id: "00000000-0000-4000-8000-000000000101",
+    scheme: "mit_smile",
+    cert_no: "SAMPLE-0001",
+    product_name: "純棉浴巾（範例）",
+    product_model: null,
+    brand: null,
+    valid_until: "2099-12-31",
+    source_dataset: "data.gov.tw/dataset/6027",
+  },
+];
+
+export const SAMPLE_SHOP_LINKS: ShopLink[] = [
+  {
+    id: "00000000-0000-4000-8000-000000000301",
+    shop_id: "00000000-0000-4000-8000-000000000001",
+    kind: "instagram",
+    url: "https://www.instagram.com/example",
+    label: null,
+    source: "owner",
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000302",
+    shop_id: "00000000-0000-4000-8000-000000000001",
+    kind: "shopee",
+    url: "https://shopee.tw/example",
+    label: "蝦皮賣場",
+    source: "suggested",
   },
 ];

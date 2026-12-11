@@ -12,6 +12,7 @@
     "check:tokens": "node scripts/check-tokens.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "import:gov": "tsx scripts/import-gov-mit.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
@@ -42,5 +43,10 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.34"
+    }
   }
 }
