@@ -11,12 +11,12 @@ export default async function HomePage() {
   return (
     <div className="space-y-12">
       <section className="rounded-2xl bg-white px-6 py-12 ring-1 ring-stone-200 sm:px-10">
-        <p className="text-sm font-medium text-red-700">支持國貨，從找得到開始</p>
+        <p className="text-sm font-medium text-red-700">支持台貨，從找得到開始</p>
         <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
           找到真正在台灣製造的店家
         </h1>
         <p className="mt-3 max-w-2xl text-stone-600">
-          每家店都標示產地等級：全台灣製造、部分台灣製造，或台灣品牌、國外製造，買之前就知道。
+          每家店都標示產地：台灣製造、台灣加工、台灣品牌國外製造，或非台灣製造，買之前就知道。
         </p>
         <div className="mt-8">
           <SearchForm />

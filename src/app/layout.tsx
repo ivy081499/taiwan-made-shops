@@ -5,10 +5,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "台灣製造店家",
-    template: "%s｜台灣製造店家",
+    default: "支持台貨",
+    template: "%s｜支持台貨",
   },
-  description: "找到真正在台灣製造的店家與商品，支持國貨。",
+  description: "找到真正在台灣製造的店家與商品，支持台貨。",
 };
 
 export default function RootLayout({

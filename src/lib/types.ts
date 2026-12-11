@@ -1,8 +1,9 @@
-// 產地等級：店家自己申報的程度，之後會再加上評論的「產地可信度」分數
+// 產地四類，與 docs/DECISIONS.md、docs/sql/0001 的 origin_level 一致
 export const ORIGIN_LEVELS = {
-  full: "全台灣製造",
-  partial: "部分台灣製造",
-  brand_only: "台灣品牌、國外製造",
+  made_in_taiwan: "台灣製造",
+  processed_in_taiwan: "台灣加工",
+  taiwan_brand: "台灣品牌、國外製造",
+  not_taiwan: "非台灣製造",
 } as const;
 
 export type OriginLevel = keyof typeof ORIGIN_LEVELS;

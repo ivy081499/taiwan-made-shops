@@ -1,0 +1,21 @@
+# 過時用語清單：出現在 docs/、src/、supabase/、scripts/ 就讓 npm run check:spec 失敗。
+# 一行一個；開頭 re: 的是正規表示式。規格改名時把舊用語加進來。
+部分台灣製造
+台灣製造程度
+re:\bpartial\b
+brand_only
+origin-full
+origin-partial
+台貨在這裡
+差評
+review_sentiment
+產地可信度分數
+兩個分數
+origin_score
+avg_origin
+100 家
+100 間
+import-shops.ts
+seed-shops.csv
+未決事項
+【未決
