@@ -10,7 +10,7 @@ test("登入頁顯示兩個登入按鈕與「登入尚未開放」", async ({ pa
   await expect(page.getByRole("button", { name: "用 Google 登入" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "用 LINE 登入" })).toBeDisabled();
   await expect(page.getByText("登入尚未開放")).toBeVisible();
-  await expect(page.getByRole("link", { name: "服務條款" })).toHaveAttribute("href", "/terms");
+  await expect(page.getByRole("main").getByRole("link", { name: "服務條款" })).toHaveAttribute("href", "/terms");
 });
 
 test("登入頁網址帶 error 時顯示失敗訊息", async ({ page }) => {
