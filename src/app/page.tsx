@@ -4,10 +4,12 @@ import Link from "next/link";
 import { SearchForm } from "@/components/SearchForm";
 import { ShopCard } from "@/components/ShopCard";
 import { Card } from "@/components/ui/Card";
-import { getShops } from "@/lib/shops";
+import { getCategories } from "@/lib/data/categories";
+import { searchShops } from "@/lib/data/shops";
 
 export default async function HomePage() {
-  const shops = (await getShops()).slice(0, 6);
+  const [{ shops }, categories] = await Promise.all([searchShops({ sort: "newest" }), getCategories()]);
+  const names = new Map(categories.map((c) => [c.slug, c.name]));
 
   return (
     <div className="flex flex-col gap-section">
@@ -18,7 +20,7 @@ export default async function HomePage() {
           每家店都標示產地：台灣製造、台灣加工、台灣品牌國外製造，或非台灣製造，買之前就知道。
         </p>
         <div className="mt-6">
-          <SearchForm />
+          <SearchForm categories={categories} />
         </div>
       </Card>
 
@@ -30,8 +32,8 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shops.map((shop) => (
-            <ShopCard key={shop.id} shop={shop} />
+          {shops.slice(0, 6).map((shop) => (
+            <ShopCard key={shop.id} shop={shop} categoryNames={names} />
           ))}
         </div>
       </section>

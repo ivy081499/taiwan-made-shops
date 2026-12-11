@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/eslintrc": "^3",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",

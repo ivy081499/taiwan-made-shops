@@ -17,7 +17,7 @@
 
 - 頁面：`/`、`/search`、`/shops/[slug]`、`/about`、404。
 - `src/lib/types.ts`：產地等級（`made_in_taiwan`／`processed_in_taiwan`／`taiwan_brand`／`not_taiwan`）、可信度（`official`／`evidence`／`self_declared`）、縣市清單、`Shop` 型別。
-- `src/lib/shops.ts`：有 Supabase 環境變數就讀資料庫，沒有就用 `sample-data.ts` 的 3 筆範例。
+- `src/lib/data/shops.ts`、`categories.ts`：有 Supabase 環境變數就讀資料庫（店家走 `search_shops`），沒有就用 `sample-data.ts` 的範例（3 家店、1 個商品、21 個小類），篩選與排序規則和 SQL 一樣。
 - `supabase/migrations/`：舊的 `0001_shops.sql`、`0002_reviews_and_claims.sql` 從沒執行過，已刪除；現在只有 README，M2 起依里程碑放入 `docs/sql/` 的檔案。
 - 元件：`OriginBadge`、`SearchForm`、`ShopCard`、`SiteHeader`、`SiteFooter`。
 

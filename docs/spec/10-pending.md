@@ -24,7 +24,7 @@ Claude Code 已做完能用指令做的部分（GitHub 已開 Dependabot 警示�
 
 | 服務 | Ivy 要做的事 | 做完後 Claude Code 接著做 |
 | --- | --- | --- |
-| Supabase | 沒帳號先到 https://supabase.com/dashboard/sign-up 用 GitHub 註冊；然後在終端機執行 `cd ~/Desktop/程式/taiwan-made-shops && npx supabase login`，瀏覽器按允許 | 建 zhichi-taihuo（Free、ap-northeast-1）、link、金鑰寫進 `.env.local`、M2 推 0001 |
+| Supabase | 沒帳號先到 https://supabase.com/dashboard/sign-up 用 GitHub 註冊；然後在終端機執行 `cd ~/Desktop/程式/taiwan-made-shops && npx supabase login`，瀏覽器按允許 | 建 zhichi-taihuo（Free、ap-northeast-1）、link、金鑰寫進 `.env.local`；補完 M2 剩下三項：`db push` 推 0001、產生 `src/lib/database.types.ts`（目前 `src/lib/types.ts` 是照 SQL 手寫）、手動加一筆測試店家確認網站讀得到 |
 | Vercel | 沒帳號先到 https://vercel.com/signup 選 Hobby、用 GitHub 註冊；然後執行 `npx vercel login`，瀏覽器按允許 | link 專案 zhichi-taihuo、接 GitHub、加環境變數 |
 | GitHub CI | GitHub 授權少了 workflow 權限，CI 設定推不上去。請執行 `gh auth refresh -h github.com -s workflow`，瀏覽器按允許 | 把 `.github/pending/ci.yml` 移回 `.github/workflows/ci.yml` 再推 |
 | Gemini CLI | 個人帳號已不支援這個工具（回應要改用 Antigravity）。要繼續用 Gemini 的話：到 https://aistudio.google.com/apikey 建免費 API 金鑰，自己放進 `~/.gemini/.env`（不要貼給 Claude Code）；或決定不用 Gemini | 在那之前，原本派給 Gemini 的小工作由 Claude Code 與子代理做，一樣照分工規則檢查後合併 |

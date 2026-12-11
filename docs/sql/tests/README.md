@@ -1,5 +1,7 @@
 # SQL 測試
 
+`npm test` 會用 PGlite（不需要 Docker）自動跑下面全部步驟並比對錯誤數（`tests/db/sql.test.mjs`、`scripts/sql-runner.mjs`）。手動在 PostgreSQL 16 跑的方法如下。
+
 在 PostgreSQL 16 上依序執行（`-v ON_ERROR_STOP=0`，因為測試會故意觸發錯誤）：
 
 1. `supabase-shim.sql`（只在沒有 Supabase 的純 Postgres 需要，模擬 auth、storage 與角色）
