@@ -166,3 +166,42 @@ export type ShopFilters = {
   sort?: SortKey;
   page?: number;
 };
+
+// ── 帳號（M7）：欄位照 0001 的 profiles 與 0002 的 reviews、terms_acceptances ──
+
+export type UserRole = "user" | "shop" | "admin";
+// 評論狀態（0002 的 content_status）
+export type ContentStatus = "published" | "hidden" | "removed";
+
+// 本人才看得到的會員資料（/me）
+export type MyProfile = {
+  id: string;
+  display_name: string;
+  avatar_url: string | null;
+  role: UserRole;
+  is_banned: boolean;
+  onboarded_at: string | null;
+  created_at: string;
+};
+
+// /me「我的評論」一列
+export type MyReview = {
+  id: string;
+  shop: { slug: string; name: string } | null;
+  quality_score: number;
+  status: ContentStatus;
+  status_reason: string | null;
+  evidence_due_at: string | null;
+  created_at: string;
+};
+
+// /me「我建議的店家」一列
+export type MySuggestedShop = {
+  id: string;
+  slug: string;
+  name: string;
+  status: ShopStatus;
+  status_reason: string | null;
+  confirmed_via: ConfirmedVia | null;
+  created_at: string;
+};
