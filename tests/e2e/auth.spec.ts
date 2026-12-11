@@ -1,0 +1,56 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+// M7 冒煙測試：沒有 Supabase 環境變數時，登入頁要能開、按鈕停用；/me、/onboarding 導去登入頁
+
+test("登入頁顯示兩個登入按鈕與「登入尚未開放」", async ({ page }) => {
+  const res = await page.goto("/login");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "登入", level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "用 Google 登入" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "用 LINE 登入" })).toBeDisabled();
+  await expect(page.getByText("登入尚未開放")).toBeVisible();
+  await expect(page.getByRole("link", { name: "服務條款" })).toHaveAttribute("href", "/terms");
+});
+
+test("登入頁網址帶 error 時顯示失敗訊息", async ({ page }) => {
+  await page.goto("/login?error=1");
+  await expect(page.getByRole("alert").filter({ hasText: "登入沒有成功，請再試一次。" })).toBeVisible();
+});
+
+test("登入頁沒有 serious 以上的無障礙問題", async ({ page }) => {
+  await page.goto("/login?error=1");
+  const results = await new AxeBuilder({ page }).analyze();
+  const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(bad.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});
+
+for (const path of ["/me", "/me/export", "/onboarding"]) {
+  test(`未登入開 ${path} 導去 /login 並帶 next`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/login(\?|$)/);
+    await expect(page.getByRole("heading", { name: "登入", level: 1 })).toBeVisible();
+  });
+}
+
+test("未登入開 /me 的 next 是 /me", async ({ page }) => {
+  await page.goto("/me");
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/me");
+});
+
+test("next 指向外站時不會帶到登入表單裡", async ({ page }) => {
+  await page.goto("/login?next=https://evil.com");
+  const values = await page.locator('input[name="next"]').evaluateAll((els) =>
+    els.map((e) => (e as HTMLInputElement).value),
+  );
+  expect(values.length).toBeGreaterThan(0);
+  for (const v of values) expect(v).toBe("/");
+});
+
+test("/auth/callback 沒有 code 時回登入頁並顯示錯誤，不會導去外站", async ({ page }) => {
+  await page.goto("/auth/callback?next=//evil.com");
+  const url = new URL(page.url());
+  expect(url.hostname).toBe("localhost");
+  expect(url.pathname).toBe("/login");
+  expect(url.searchParams.get("error")).toBe("1");
+});
