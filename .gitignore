@@ -44,3 +44,7 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# 政府資料下載與快取（M3）
+/data/raw/
+/data/cache/
