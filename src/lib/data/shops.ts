@@ -75,6 +75,25 @@ export async function searchShops(f: ShopFilters = {}): Promise<ShopPage> {
   };
 }
 
+// 商品卡片的店名、商品頁的所屬店家用：一次讀多家上架店家的摘要
+export type ShopSummary = Pick<Shop, "id" | "slug" | "name" | "origin_levels" | "origin_verification" | "county" | "is_online_only">;
+const SUMMARY_COLUMNS = "id, slug, name, origin_levels, origin_verification, county, is_online_only";
+
+export async function getPublishedShopsByIds(ids: string[]): Promise<Map<string, ShopSummary>> {
+  const unique = [...new Set(ids)].slice(0, 100);
+  if (!unique.length) return new Map();
+  const supabase = createAnonClient();
+  let rows: ShopSummary[];
+  if (!supabase) {
+    rows = SAMPLE_SHOPS.filter((s) => s.status === "published" && unique.includes(s.id));
+  } else {
+    const { data, error } = await supabase.from("shops").select(SUMMARY_COLUMNS).in("id", unique).eq("status", "published");
+    if (error) throw error;
+    rows = (data ?? []) as unknown as ShopSummary[];
+  }
+  return new Map(rows.map((s) => [s.id, s]));
+}
+
 export async function getShopBySlug(slug: string): Promise<Shop | null> {
   const supabase = createAnonClient();
   if (!supabase) return SAMPLE_SHOPS.find((s) => s.slug === slug && s.status === "published") ?? null;
