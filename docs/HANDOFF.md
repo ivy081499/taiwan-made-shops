@@ -40,7 +40,7 @@ Dec 11, 2026 · @Ivy
 | 樣式 | Tailwind CSS 4 | 顏色、字體集中在 design tokens（見「設計方向」） |
 | 資料庫、登入、圖片 | Supabase（Postgres、Auth、Storage） | 用 `@supabase/ssr` 分 server／browser client |
 | 部署 | Vercel | 接 GitHub，push 到 main 自動部署 |
-| 地圖（選配） | Leaflet + OpenStreetMap | 免費；階段 1 不做 |
+| 地圖（選配） | Google 地圖連結（免費）＋ Maps Embed 嵌入（選配，免費但要金鑰） | 免費；階段 1 不做 |
 | 防機器人 | Cloudflare Turnstile | 免費；用在未登入的檢舉表單 |
 | 測試 | Vitest（邏輯）、Playwright（頁面冒煙測試） | 新增 |
 
@@ -82,7 +82,7 @@ docs/                  這份交接文件存一份 HANDOFF.md
 | 路徑 | 頁面 | 階段 | 誰能看 | 重點 |
 | --- | --- | --- | --- | --- |
 | `/` | 首頁 | 1 | 所有人 | 搜尋框、產地等級說明、最新收錄店家、熱門店家（依評論數） |
-| `/search` | 搜尋與列表 | 1 | 所有人 | 關鍵字、類別、縣市、產地等級篩選；網址帶參數可分享；每頁 24 筆 |
+| `/search` | 搜尋與列表 | 1 | 所有人 | 關鍵字、類別（可多選）、縣市、產地等級篩選；網址帶參數可分享；每頁 24 筆 |
 | `/shops/[slug]` | 店家頁 | 1（評論區 2） | 所有人 | 店家自述、產地等級與說明、證據連結、兩個分數、好評區／負評區分頁 |
 | `/about` | 關於與產地等級 | 1 | 所有人 | 三個等級的判定方式、評分怎麼算 |
 | `/terms`、`/privacy` | 使用條款、隱私權政策 | 1 | 所有人 | 有版本號與更新日 |
@@ -120,6 +120,207 @@ docs/                  這份交接文件存一份 HANDOFF.md
 
 見「檢舉與下架流程」一節。
 
+## 商品類別與店家地圖
+
+Ivy 12/11 新增的兩個需求：店家的商品類型可以多選；店家可以放 Google 地圖地點，讓客人直接開地圖看位置。
+
+### 商品類別（可多選）
+
+- 類別分兩層，存在 `categories` 表：大類「日用品」底下 21 個小類（毛巾、襪子、鞋子、包袋、小家電……，完整清單在 0001 SQL）。之後開新大類只要新增資料，不用改程式。
+- 店家存在 `shops.categories`（文字陣列），**至少 1 個、最多 8 個**，只能選啟用中的小類；資料庫會擋掉不存在的類別，並自動去重。
+- 搜尋篩選可多選，條件是「任一符合」；用 GIN 索引，查詢寫法是 `categories && ARRAY[...]`（supabase-js 用 `.overlaps('categories', [...])`）。
+- 表單用可勾選的標籤（Checkbox 群組），依 `sort` 排序；手機上一行兩個。
+- 管理員可以在後台新增、改名、停用類別（停用的類別不能再被選，但已選的店家照樣顯示，後台列出來讓 Ivy 改）。
+
+### 店家地圖
+
+選擇：**先用免費的「在 Google 地圖開啟」連結，嵌入地圖做成選配。** 這樣上線不需要任何 Google 金鑰或信用卡，也不會被收費。
+
+| 做法 | 客人看到什麼 | 費用 | 需要什麼 |
+| --- | --- | --- | --- |
+| A. 連結按鈕（預設） | 按「在 Google 地圖開啟」，手機直接開 Google 地圖 App，可導航 | 免費 | 不需要金鑰 |
+| B. 嵌入地圖（選配） | 店家頁直接看到小地圖 | Maps Embed API 官方寫免費、不限次數 | 要 Google Cloud 專案與 API 金鑰（可能要綁付款方式，由 Ivy 決定） |
+| 不採用：Places 自動完成、地址轉座標 | 打地址自動跳選項 | 依次數收費 | 會產生費用，先不做 |
+
+資料欄位（都選填）：
+
+- `google_maps_url`：店家或新增者從 Google 地圖按「分享」複製的網址。資料庫只接受 `maps.app.goo.gl`、`goo.gl/maps`、`google.com/maps`、`maps.google.com` 開頭，避免被塞奇怪連結。
+- `latitude`、`longitude`：有就填，要一起填，限台澎金馬範圍。完整的 Google 地圖網址裡有 `@緯度,經度` 時，表單自動解析帶入；短網址不解析，不另外呼叫付費服務。
+
+按鈕網址規則：
+
+1. 有 `google_maps_url` → 直接用它。
+2. 沒有但有地址 → `https://www.google.com/maps/search/?api=1&query=` 加上「店名 地址」（URL 編碼）。
+3. 純網店（`is_online_only`）或沒有地址 → 不顯示地圖區。
+
+嵌入地圖（選配）規則：
+
+- 只有設了 `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY` 才顯示「顯示地圖」按鈕，**按了才載入** iframe（`https://www.google.com/maps/embed/v1/place?key=…&q=…`），不拖慢頁面，也不會一進頁就把訪客資料送給 Google。
+- 金鑰在 Google Cloud 只開 Maps Embed API，並限制 HTTP 來源為正式網址與 `localhost:3000`。
+- CSP 要加 `frame-src https://www.google.com`。
+
+參考：[Maps Embed API 用量與計費](https://developers.google.com/maps/documentation/embed/usage-and-billing)（官方寫明免費、不限次數，需 API 金鑰）。
+
+## 各頁版面
+
+寬度小於 768px 算手機，1024px 以上算桌機，中間用手機排法加寬。按鈕文字照下面寫，「→」是點了去哪裡。所有畫面文字集中在 `src/lib/copy.ts`，之後好改。階段 2、3 的頁面先照這裡留好路由與版面，到該里程碑再做。
+
+### 全站共用
+
+**導覽列**（每頁最上方，往下捲時固定在頂端）
+
+- 手機：左邊站名（→ /）；右邊放大鏡圖示（→ /search 並把游標放進搜尋框）和選單圖示。選單裡有：找店家（/search）、關於我們（/about）、建議店家（階段 1 → /about#suggest，階段 2 起 → /shops/new）、登入（/login）或已登入時的頭像選單。
+- 桌機：左邊站名；中間搜尋框，提示字「找台灣製造的店家或商品」，按 Enter → /search?q=；右邊文字連結「找店家」「關於」「建議店家」，最右邊「登入」按鈕或頭像。
+- 頭像選單：我的評論與店家（/me）、我的店家後台（/dashboard，認領通過才出現）、管理後台（/admin，管理員才出現）、登出（登出後留在原頁，跳提示「已登出」）。
+
+**頁尾**（每頁最下方）
+
+- 站名與一句話：「收錄台灣製造的日用品店家，標示產地等級與證據。」
+- 連結：關於我們、產地等級怎麼判斷（/about#origin）、服務條款、隱私權政策、檢舉與更正（/report）、聯絡我們（mailto 到 `ADMIN_CONTACT_EMAIL`）。手機排兩欄，桌機排一行。
+- 最後一行：© 年份 站名。
+
+**共用狀態**
+
+- 載入中：列表用 6 張骨架卡片，單頁用骨架區塊，不用整頁轉圈遮罩。
+- 載入失敗：在該區塊內顯示「載入失敗，請稍後再試。」和「重新整理」按鈕。
+- 404：標題「找不到這個頁面」，說明「店家可能已下架，或網址有誤。」，按鈕「回首頁」「搜尋店家」。
+- 表單送出中：按鈕變灰並顯示「送出中…」，不能重複按。
+- 提示訊息（toast）出現在畫面下方中間，3 秒後消失。
+
+**店家卡片**（首頁和搜尋共用）：店名、產地等級標章、類別標籤最多 3 個（多的顯示「+2」）、縣市（純網店顯示「網路商店」）、一句介紹（最多 2 行）。整張卡點了 → /shops/\[slug\]。
+
+### 首頁 /
+
+手機由上到下：
+
+1. 主視覺：標題「買台灣製造，從這裡找」，副標「每家店都標示產地等級與證據」，搜尋框加「搜尋」按鈕 → /search?q=。
+2. 類別捷徑：橫向捲動的類別標籤（從 categories 表照 sort 排），點了 → /search?cat=slug。
+3. 產地等級說明：三張小卡（全台灣製造、部分台灣製造、台灣品牌），各一句說明，下方「看判斷方式」→ /about#origin。
+4. 最新上架：6 張店家卡片，底下「看全部店家」→ /search。
+5. 建議店家橫幅：「知道好的台灣製造店家？」加「建議店家」按鈕。
+
+桌機：順序相同；類別捷徑改成換行排列；產地等級三卡並排；最新上架一行 3 張共兩行。
+
+沒有任何上架店家時，最新上架區顯示「店家整理中，很快上線。」
+
+### 搜尋 /search
+
+手機由上到下：
+
+1. 搜尋框（帶入 q），右邊「篩選」按鈕，有選條件時顯示數量，例如「篩選 (2)」。
+2. 已選條件列：每個條件一個可以按 × 移除的標籤，最後「清除全部」。
+3. 結果數「共 37 家」與排序（階段 1 只有「最新」）。
+4. 店家卡片一欄。
+5. 分頁：「上一頁」「第 2 / 5 頁」「下一頁」。
+
+篩選面板：手機是從底部拉起的抽屜，桌機是左側固定欄。內容依序是類別（勾選，可多選）、縣市（下拉，含「網路商店」）、產地等級（三個勾選）。手機抽屜底部有「清除」和「顯示結果」；桌機一勾就更新結果。
+
+桌機：左欄 260px 放篩選，右邊結果一行 3 張。
+
+網址參數：`q`、`cat`（可重複）、`county`、`origin`（可重複）、`page`。改任何條件時 page 回到 1。
+
+沒結果時：「找不到符合的店家。」，下方「試試少選幾個條件」和「清除全部篩選」按鈕；有關鍵字時再加「建議店家」連結。
+
+### 店家頁 /shops/\[slug\]
+
+手機由上到下：
+
+1. 麵包屑：首頁 › 找店家 › 店名。
+2. 標題區：店名、產地等級標章（點了跳出說明）、已認證徽章（`is_verified` 時才有）、類別標籤（點了 → /search?cat=）。
+3. 動作列：「前往官網」（另開分頁，有官網才出現）、「分享」（用手機內建分享；不支援時複製網址並提示「已複製網址」）。
+4. 產地說明卡：等級、產地說明、「看證據來源」（另開分頁）、「資料最後更新 2026/12/11」。
+5. 店家介紹。
+6. 地址與地圖：地址文字加「複製地址」；「在 Google 地圖開啟」按鈕（另開分頁）；有設嵌入金鑰時多一個「顯示地圖」按鈕，按了才在原處載入 16:9 地圖。純網店整區換成「網路商店，沒有實體地址」。
+7. 社群連結圖示（IG、FB、LINE）。
+8. 評論區（階段 1 顯示「評論功能即將開放」）。
+9. 底部小字「資料有誤？檢舉或更正」→ /report?shop=slug。
+
+桌機：兩欄。左欄約 2/3 放 2、4、5、8；右欄約 1/3 往下捲時固定，放 3、6、7、9。
+
+```text
+桌機示意
+┌──────────────── 導覽列 ────────────────┐
+│ 首頁 › 找店家 › 店名                     │
+│ ┌─────────── 左欄 ───────────┐ ┌─ 右欄 ─┐ │
+│ │ 店名  [全台灣製造] [已認證] │ │前往官網│ │
+│ │ #毛巾 #寢具                 │ │分享    │ │
+│ │ 產地說明卡                  │ │地址    │ │
+│ │ 店家介紹                    │ │Google  │ │
+│ │ 評論區                      │ │地圖    │ │
+│ └─────────────────────────────┘ │社群    │ │
+│                                 │檢舉    │ │
+│                                 └────────┘ │
+└──────────────── 頁尾 ──────────────────┘
+```
+
+階段 2 的評論區：
+
+- 上方摘要：產地可信度和品質兩個平均分數、評論數。
+- 分頁籤「好評」「負評」，預設好評。
+- 「寫評論」按鈕：沒登入 → /login?next=/shops/slug/review；已經評論過就改成「你已經評論過」並連到自己那則。
+- 每則評論：暱稱、日期、分數、內容、照片縮圖（點了看大圖）、店家回覆（縮排顯示）、「檢舉」。
+- 一次 10 則，底下「載入更多」。
+- 沒評論時：「還沒有評論，來寫第一則吧。」
+
+### 關於 /about、條款 /terms、隱私 /privacy
+
+單欄文章版，最寬 720px。/about 依序是：網站在做什麼、產地等級怎麼判斷（錨點 #origin）、怎麼建議店家（#suggest）、聯絡方式。條款和隱私頁最上方用黃色提示框寫「草稿，正式上線前會由律師審閱」。
+
+### 檢舉與更正 /report
+
+階段 1：一段說明加「寄信給我們」按鈕（mailto，主旨帶入店名）。
+
+階段 2 表單依序：店家（從網址帶入，也可以搜尋選）、檢舉類型（產地不實、資料錯誤、評論不當、其他）、說明（必填，20 到 1000 字）、證據網址（選填）、聯絡 Email（沒登入才要填，必填）、Turnstile、「送出檢舉」按鈕。
+
+送出成功：表單換成「已收到，我們會在 7 個工作天內處理。」和「回店家頁」按鈕。錯誤顯示在欄位下方，例如「請至少寫 20 字」。
+
+### 登入 /login（階段 2）
+
+置中卡片：標題「登入」，說明「登入後可以寫評論、建議店家」，按鈕「用 Google 登入」「用 LINE 登入」，下方小字「登入代表你同意服務條款與隱私權政策」（兩個都是連結）。
+
+成功後：第一次登入 → /onboarding?next=原本要去的頁；其他 → next 參數或首頁。網址帶 error 時，卡片上方顯示「登入沒有成功，請再試一次。」
+
+### 第一次設定 /onboarding（階段 2）
+
+置中卡片：標題「設定暱稱」，說明「暱稱會顯示在你的評論上，不會顯示真實姓名。」欄位是暱稱（預設「會員xxxxxx」，1 到 30 字）和「我已閱讀並同意服務條款」勾選框（必勾，由使用者自己勾）。按鈕「完成」。
+
+成功 → next 參數或首頁，提示「設定完成」。已經設定過的人進來直接導回首頁。
+
+### 寫評論 /shops/\[slug\]/review（階段 2）
+
+單欄表單，最上方顯示店名和產地等級，欄位順序照「頁面與使用流程」的流程 B。底部「送出評論」和「取消」（→ 店家頁）。有沒送出的內容時離開，先跳「內容還沒送出，確定要離開？」。
+
+成功 → 店家頁並捲到自己那則，提示「評論已送出」（需要審核時改成「評論已送出，審核後會顯示」）。
+
+### 建議店家 /shops/new（階段 2）
+
+欄位依序：店名、類別（勾選 1 到 8 個）、縣市、地址、「這是網路商店，沒有實體店面」（勾了就藏起地址和地圖欄位）、Google 地圖網址（說明「在 Google 地圖按分享 → 複製連結」）、官網、社群連結、產地等級（三選一，各附說明）、產地證據說明、證據網址、Turnstile。按鈕「送出建議」。
+
+送出前先比對名稱相近的店家，有的話顯示「這些店家已經在網站上了」清單，和「還是要送出」按鈕。
+
+成功 → /me 的「我建議的店家」，提示「已送出，審核通過後會上架」。
+
+### 我的 /me（階段 2）
+
+手機：最上方頭像、暱稱、「編輯暱稱」；下面分頁籤「我的評論」「我建議的店家」「帳號」。桌機改成左側分頁選單、右側內容。
+
+- 我的評論：店名、日期、狀態，每則有「編輯」「刪除」（刪除先確認）。沒有時：「你還沒寫過評論。」和「找店家」按鈕。
+- 我建議的店家：店名和狀態（審核中、已上架、退回並顯示原因）。沒有時：「你還沒建議過店家。」
+- 帳號：登入方式、「登出」、「刪除帳號」（紅色，要再確認一次，並說明評論會怎麼處理）。
+
+### 管理後台 /admin（只有管理員能進，其他人看到 404）
+
+以桌機為主，手機改單欄。左側選單：總覽、待審店家、店家、評論、檢舉、認領、類別、會員、操作紀錄。
+
+- 總覽：待處理數字卡（待審店家、待審評論、未結檢舉、待審認領），點卡片到該頁。
+- 各列表頁：上方篩選（狀態、關鍵字），下面表格每頁 50 筆。點一列從右邊滑出詳情，底部放動作按鈕（上架、退回、隱藏；退回和隱藏要填原因）。做完提示「已上架」等並重新整理列表。
+- 類別：表格可以改名、改排序、停用，右上「新增類別」。停用前提示「有 N 家店用這個類別」。
+- 沒有待處理時：「目前沒有待處理的項目。」
+
+### 認領 /shops/\[slug\]/claim 與店家後台 /dashboard（階段 3）
+
+認領頁：說明認領條件、上傳證明、「送出認領」→ /me 顯示審核中。店家後台：編輯店家資料（欄位同建議店家；改產地等級要重新審核）、評論列表與「回覆」、「預覽店家頁」。
+
 ## 資料模型與 SQL
 
 資料庫分三個 migration 檔，依階段執行；三個檔已在 PostgreSQL 16 加上模擬的 Supabase auth／storage 實際跑過，權限規則也測過（未登入只看得到上架店家、沒附證據不能說國外製造、同店不能評第二次、一般會員改不了角色與評論狀態、管理員動作都留紀錄）。
@@ -149,7 +350,7 @@ docs/                  這份交接文件存一份 HANDOFF.md
 ### supabase/migrations/0001\_stage1\_shops.sql
 
 ```sql
--- 階段 1：會員資料骨架、店家、管理員判斷
+-- 階段 1：會員資料骨架、商品類別、店家、管理員判斷
 create extension if not exists pg_trgm;
 
 create type public.origin_level as enum ('full', 'partial', 'brand_only');
@@ -194,14 +395,50 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- 商品類別：兩層（大類／小類），店家可多選小類
+create table public.categories (
+  slug        text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name        text not null unique check (char_length(name) between 1 and 20),
+  parent_slug text references public.categories (slug) on update cascade,
+  sort        int not null default 0,
+  is_active   boolean not null default true
+);
+
+insert into public.categories (slug, name, parent_slug, sort) values
+  ('daily-goods',         '日用品',         null,          1),
+  ('towels',              '毛巾',           'daily-goods', 10),
+  ('socks',               '襪子',           'daily-goods', 20),
+  ('functional-wear',     '機能衣物與護具', 'daily-goods', 30),
+  ('shoes',               '鞋子',           'daily-goods', 40),
+  ('bags',                '包袋',           'daily-goods', 50),
+  ('hats-scarves',        '帽子與圍巾',     'daily-goods', 60),
+  ('umbrellas',           '雨傘',           'daily-goods', 70),
+  ('bedding',             '寢具',           'daily-goods', 80),
+  ('tableware',           '餐具與器皿',     'daily-goods', 90),
+  ('tea-ware',            '茶具',           'daily-goods', 100),
+  ('drinkware',           '保溫杯與水壺',   'daily-goods', 110),
+  ('cookware',            '鍋具與刀具',     'daily-goods', 120),
+  ('small-appliances',    '小家電',         'daily-goods', 130),
+  ('large-appliances',    '大家電',         'daily-goods', 140),
+  ('personal-care',       '洗沐與個人清潔', 'daily-goods', 150),
+  ('household-cleaning',  '居家清潔',       'daily-goods', 160),
+  ('pest-fragrance',      '防蟲與芳香',     'daily-goods', 170),
+  ('storage-tools',       '收納與工具',     'daily-goods', 180),
+  ('stationery',          '文具',           'daily-goods', 190),
+  ('baby',                '嬰幼兒用品',     'daily-goods', 200),
+  ('other',               '其他日用品',     'daily-goods', 999);
+
 create table public.shops (
   id                uuid primary key default gen_random_uuid(),
   slug              text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name              text not null check (char_length(name) between 1 and 80),
   description       text check (char_length(description) <= 1000),
-  category          text not null default '日用品',
+  categories        text[] not null check (cardinality(categories) between 1 and 8),  -- 可多選，值是 categories.slug（小類）
   county            text,
   address           text check (char_length(address) <= 200),
+  google_maps_url   text check (google_maps_url ~ '^https://(maps\.app\.goo\.gl/|goo\.gl/maps/|(www\.)?google\.com(\.tw)?/maps|maps\.google\.com(\.tw)?/)'),
+  latitude          numeric(8,6) check (latitude between 21 and 27),       -- 台澎金馬範圍，選填
+  longitude         numeric(9,6) check (longitude between 118 and 123),
   website           text check (website ~ '^https?://'),
   social_links      jsonb not null default '{}'::jsonb,   -- {"instagram": "...", "facebook": "...", "line": "..."}
   is_online_only    boolean not null default false,
@@ -215,11 +452,12 @@ create table public.shops (
   status_reason     text,                                 -- 退回或隱藏的原因，給新增者看
   search_text       text generated always as (name || ' ' || coalesce(description, '')) stored,
   created_at        timestamptz not null default now(),
-  updated_at        timestamptz not null default now()
+  updated_at        timestamptz not null default now(),
+  check ((latitude is null) = (longitude is null))
 );
 
 create index shops_status_idx   on public.shops (status);
-create index shops_category_idx on public.shops (category);
+create index shops_categories_gin on public.shops using gin (categories);
 create index shops_county_idx   on public.shops (county);
 create index shops_origin_idx   on public.shops (origin_level);
 create index shops_search_trgm  on public.shops using gin (search_text gin_trgm_ops);
@@ -236,9 +474,32 @@ create trigger shops_set_updated_at
   before update on public.shops
   for each row execute function public.set_updated_at();
 
+-- 類別只能選啟用中的小類，並去重排序
+create or replace function public.check_shop_categories()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if exists (
+    select 1 from unnest(new.categories) as c(slug)
+    where not exists (select 1 from categories k
+                      where k.slug = c.slug and k.is_active and k.parent_slug is not null)) then
+    raise exception 'bad_category';
+  end if;
+  new.categories := (select array_agg(distinct c order by c) from unnest(new.categories) as c);
+  return new;
+end;
+$$;
+create trigger shops_check_categories
+  before insert or update of categories on public.shops
+  for each row execute function public.check_shop_categories();
+
 -- 權限
 alter table public.profiles enable row level security;
 alter table public.shops    enable row level security;
+alter table public.categories enable row level security;
+
+create policy "公開讀取類別" on public.categories for select using (true);
+create policy "管理員管理類別" on public.categories
+  for all using (public.is_admin()) with check (public.is_admin());
 
 create policy "本人或管理員讀取會員資料" on public.profiles
   for select using (id = auth.uid() or public.is_admin());
@@ -960,6 +1221,7 @@ repo 是公開的，所以任何金鑰都不能進 Git。`.env.local` 已在 `.g
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare → Turnstile | 可以 |
 | `TURNSTILE_SECRET_KEY` | 同上 | **不行** |
 | `ADMIN_CONTACT_EMAIL` | 聯絡信箱 | 會顯示在網站上 |
+| `NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY`（選填） | Google Cloud → 啟用 Maps Embed API → 建立 API 金鑰，限制 HTTP 來源 | 可以（會出現在網頁原始碼，所以一定要設來源限制）；沒設就只顯示地圖連結 |
 
 Google、LINE 的 Client ID 和 Secret 不放在網站，而是貼進 Supabase 後台 Authentication → Providers。各自的回呼網址填 `https://<專案代號>.supabase.co/auth/v1/callback`。
 
@@ -975,6 +1237,8 @@ Claude Code 要更新 `.env.example`（只列名稱、不放值）。
 | Cloudflare Turnstile | 免費 | 免費 |
 | Google／LINE 登入 | 免費 | 免費 |
 | **合計** | **約每月 NT$40～70（只有網域）** | **約每月 NT$1,480～1,510** |
+
+Google 地圖：「在 Google 地圖開啟」連結不用錢；嵌入地圖用的 Maps Embed API 官方寫免費、不限次數，所以兩種都是 US$0（NT$0）。要注意的是開 Google Cloud 專案時可能被要求綁信用卡，綁之前先問 Ivy。
 
 一次性：律師審條款與隱私權政策，估 NT$3,000～10,000（依律師報價）。
 
@@ -1045,9 +1309,22 @@ npm run build
 CSV 是 UTF-8 含 BOM，欄位：名稱,子分類,官網,縣市,產地等級,證據,來源網址,備註
 對照：
 - 名稱 → name
-- 子分類 → description（例如「毛巾」「包袋、帽子」），category 一律「日用品」
+- 子分類 → 用「、」切開，每一段對到 categories 的小類 slug，存進 categories（可多個、去重）。
+  對照表寫在 scripts/category-map.ts，例如：毛巾、蛋糕毛巾、運動毛巾、枕巾、冰涼巾 → towels；
+  襪子、運動襪 → socks；機能襪、護具、內著、機車手套 → functional-wear（機能襪同時加 socks）；
+  鞋子、休閒鞋、童鞋、女鞋、工作鞋、拖鞋、夾腳拖 → shoes；包袋、背包、帆布包、輪袋 → bags；
+  帽子、圍巾 → hats-scarves；寢具、毯被、抱枕 → bedding；陶瓷器皿、陶瓷餐具 → tableware；
+  菜刀、刀具、鐵鍋、碳鋼鍋、電鍋 → cookware（電鍋同時加 small-appliances）；
+  冰箱、冷氣、洗衣機、電熱水器、排油煙機、烘碗機 → large-appliances；
+  電扇、循環扇、除濕機、空氣清淨機、果汁機、開飲機、免治馬桶座、烘手機 → small-appliances；
+  洗髮、沐浴、牙膏、手工皂、染髮 → personal-care；洗碗精、洗衣精、居家清潔 → household-cleaning；
+  防蟲用品、芳香劑 → pest-fragrance；工具箱、收納櫃 → storage-tools；鋼筆、原子筆 → stationery；
+  奶瓶、嬰幼兒用品 → baby；不鏽鋼保溫杯 → drinkware；茶具 → tea-ware；雨傘 → umbrellas。
+  括號裡的補充（例如「小家電（果汁機）」）先去掉再比對；比對不到的放 other，並在報表列出來給我決定。
+  原本的子分類文字也放進 description（例如「毛巾、運動毛巾」），讓關鍵字搜得到。
 - 官網 → website；值是「（未取得）」或不是 http 開頭就留空
 - 縣市 → 取前 3 字當 county（例如「彰化縣田中鎮」→ 彰化縣），完整字串放 address；「（未確認）」兩欄都留空；「台」統一成「臺」
+- google_maps_url、latitude、longitude 先留空（之後由我或店家補）
 - 產地等級：全台灣製造 → full，部分台灣製造 → partial，品牌台灣（非台灣製）→ brand_only；
   「無法確認」不匯入，最後列出清單給我自己決定
 - 證據 → origin_note
@@ -1058,7 +1335,7 @@ CSV 是 UTF-8 含 BOM，欄位：名稱,子分類,官網,縣市,產地等級,證
 - slug 由店名產生（中文轉拼音或用短 id），重複就加尾碼
 - 用 service role 寫入，狀態設 published，created_by 留空
 - 同一 slug 已存在就更新，不重複新增
-- 加 --dry-run 參數只檢查不寫入
+- 加 --dry-run 參數只檢查不寫入，並列出每家店對到的類別
 CSV 我會放在 data/seed-shops.csv（commit 進 Git 之前先問我）。
 ```
 
@@ -1069,10 +1346,12 @@ CSV 我會放在 data/seed-shops.csv（commit 進 Git 之前先問我）。
 ### M4 列表與搜尋
 
 ```text
-依「頁面與使用流程」做首頁與 /search：
-- 關鍵字（店名、品牌、商品描述，用 search_text 與 trigram）
-- 篩選：縣市、類別、產地等級；排序：最新、評價數（階段 1 先只有最新）
-- 每頁 24 筆、分頁，篩選條件放在網址參數，可分享、可上一頁
+依「頁面與使用流程」「商品類別與店家地圖」做首頁與 /search：
+- 關鍵字（店名、品牌、商品描述，用 search_text 與 trigram）；關鍵字剛好是某個類別名稱時，也把該類別的店一起找出來
+- 篩選：縣市、類別（可多選，用 categories && 所選陣列，選多個時是「任一符合」）、產地等級；排序：最新、評價數（階段 1 先只有最新）
+- 類別清單從 categories 表讀，依 sort 排序，不寫死在程式裡
+- 每頁 24 筆、分頁，篩選條件放在網址參數（例如 ?cat=towels&cat=socks），可分享、可上一頁
+- 店家卡片最多顯示 3 個類別標籤，多的顯示「+2」
 - 沒結果顯示 EmptyState 與「建議店家」連結（階段 2 才開放，先導到說明頁）
 - 寫 vitest 測搜尋參數解析，playwright 測搜尋流程與 axe
 ```
@@ -1085,8 +1364,9 @@ CSV 我會放在 data/seed-shops.csv（commit 進 Git 之前先問我）。
 ### M5 店家頁
 
 ```text
-做 /shops/[slug]：店名、產地等級標章與說明、地址、網站、營業資訊、商品描述、資料來源與最後更新日。
-加 generateMetadata、JSON-LD LocalBusiness、revalidate = 300；不存在或非 published 回 404。
+做 /shops/[slug]：店名、類別標籤（點了去 /search?cat=…）、產地等級標章與說明、地址、網站、營業資訊、商品描述、資料來源與最後更新日。
+地圖照「商品類別與店家地圖」：有地址就顯示「在 Google 地圖開啟」按鈕；有設 NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY 才顯示「顯示地圖」，按了才載入嵌入地圖；純網店不顯示地圖區。
+加 generateMetadata、JSON-LD LocalBusiness（有座標時加 geo）、revalidate = 300；不存在或非 published 回 404。
 預留評論區與「檢舉」按鈕的位置（階段 1 檢舉按鈕先顯示檢舉信箱）。
 加 app/sitemap.ts、app/robots.ts、/about、/terms、/privacy（條款與隱私內容先放草稿，頁面上方標示「草稿」）。
 ```
@@ -1210,5 +1490,8 @@ Ivy 選好風格了（她會給你參考圖或描述）。只改 src/styles/them
 | 寄信服務（通知檢舉結果） | M10 以後 | 先手動寄，後台給範本 | Ivy |
 | 付費功能內容與金流 | 階段 3 以後 | 不做 | Ivy |
 | 正式視覺風格 | M12 | 中性外觀 | Ivy |
+| 商品類別清單（21 個小類） | categories 表、M3 對照表 | 先用 0001 SQL 裡的清單，之後在後台改 | Ivy |
+| 要不要開嵌入地圖 | 店家頁地圖區、環境變數 | 先只放「在 Google 地圖開啟」連結 | Ivy（Google Cloud 可能要綁卡） |
+| 「台灣製造」的正式定義（原料進口、台灣設計怎麼算）、政府 MIT 標章欄位、政府公開店家資料 | 產地等級定義、店家欄位、種子資料 | 另一個任務研究中，結果出來後併入「產地等級」定義與 SQL | Ivy |
 
 已經解決的：GitHub repo `ivy081499/taiwan-made-shops` 已建立（公開）並放了骨架；100 間種子店家的 CSV 已整理好（101 列，在這個頻道的檔案 `taiwan-made-site/seed-shops.csv`，M3 前放進 `data/`）。
