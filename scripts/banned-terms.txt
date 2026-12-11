@@ -1,4 +1,4 @@
-# 過時用語清單：出現在 docs/、src/、supabase/、scripts/ 就讓 npm run check:spec 失敗。
+# 過時用語清單：出現在 docs/、src/、supabase/、scripts/、README.md 就讓 npm run check:spec 失敗。
 # 一行一個；開頭 re: 的是正規表示式。規格改名時把舊用語加進來。
 部分台灣製造
 台灣製造程度
@@ -19,3 +19,5 @@ import-shops.ts
 seed-shops.csv
 未決事項
 【未決
+台灣製造店家網站
+全台灣製造

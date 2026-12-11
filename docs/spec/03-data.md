@@ -1,6 +1,6 @@
 ## 資料模型與 SQL
 
-SQL 的正本在 repo 的 `docs/sql/`，本文件不貼原文。四個檔依階段執行，已在 PostgreSQL 16 加上模擬的 Supabase auth／storage 實際跑過；`docs/sql/tests/` 的 `smoke.sql`、`new_rules.sql`、`categories.sql` 會把每條權限規則都試一次（每行註解寫了預期的錯誤；跑法與預期錯誤數見 `docs/sql/tests/README.md`）。每個檔到它的里程碑才複製到 `supabase/migrations/` 並用 `npx supabase db push` 推上去，骨架裡原本的 `0001_shops.sql`、`0002_reviews_and_claims.sql` 刪掉（從來沒跑過）。
+SQL 的正本在 repo 的 `docs/sql/`，本文件不貼原文。四個檔依階段執行，已在 PostgreSQL 16 加上模擬的 Supabase auth／storage 實際跑過；`docs/sql/tests/` 的 `smoke.sql`、`new_rules.sql`、`categories.sql` 會把每條權限規則都試一次（每行註解寫了預期的錯誤；跑法與預期錯誤數見 `docs/sql/tests/README.md`）。每個檔到它的里程碑才複製到 `supabase/migrations/` 並用 `npx supabase db push` 推上去。骨架裡原本的 `0001_shops.sql`、`0002_reviews_and_claims.sql` 從來沒跑過，已刪除。
 
 | 檔案 | 什麼時候跑 | 內容 |
 | --- | --- | --- |

@@ -7,7 +7,7 @@
 
 ```text
 Supabase 專案在 M0 已建好並 link。
-1. 刪掉 supabase/migrations 下舊的 0001_shops.sql、0002_reviews_and_claims.sql。
+1. 確認 supabase/migrations 下沒有舊的 0001_shops.sql、0002_reviews_and_claims.sql（已刪除）。
 2. 把 docs/sql/0001 複製到 supabase/migrations/（檔名不變）。這一步只推 0001：先只把 0001 放進 supabase/migrations/，用 npx supabase db push 推上去（0002～0004 留在 docs/sql/，到該里程碑再放進來推）。
 3. 產生 TypeScript 型別到 src/lib/database.types.ts，刪掉 lib/types.ts 裡重複的定義。
 4. src/lib/data/shops.ts 改從 Supabase 讀；沒設環境變數時用 sample-data 當備援。

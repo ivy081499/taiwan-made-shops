@@ -18,7 +18,7 @@
 - 頁面：`/`、`/search`、`/shops/[slug]`、`/about`、404。
 - `src/lib/types.ts`：產地等級（`made_in_taiwan`／`processed_in_taiwan`／`taiwan_brand`／`not_taiwan`）、可信度（`official`／`evidence`／`self_declared`）、縣市清單、`Shop` 型別。
 - `src/lib/shops.ts`：有 Supabase 環境變數就讀資料庫，沒有就用 `sample-data.ts` 的 3 筆範例。
-- `supabase/migrations/0001_shops.sql`、`0002_reviews_and_claims.sql`：**還沒在任何資料庫執行過**，M2 換成 `docs/sql/` 的四個檔。
+- `supabase/migrations/`：舊的 `0001_shops.sql`、`0002_reviews_and_claims.sql` 從沒執行過，已刪除；現在只有 README，M2 起依里程碑放入 `docs/sql/` 的檔案。
 - 元件：`OriginBadge`、`SearchForm`、`ShopCard`、`SiteHeader`、`SiteFooter`。
 
 資料夾慣例（在骨架上擴充）：

@@ -96,13 +96,14 @@ Ivy 12/11 新增的兩個需求：店家的商品類型可以多選；店家可�
 | 層 | 路徑 | 放什麼 | 不可以 |
 | --- | --- | --- | --- |
 | 頁面 | `src/app/**/page.tsx` | 讀網址參數、呼叫資料層、決定區塊順序，把資料交給區塊 | 寫樣式細節、直接查資料庫 |
-| 區塊 | `src/components/sections/` | 一個畫面區塊一個元件，只吃 props，例如 `HomeHero`、`CategoryShortcuts`、`OriginLevelCards`、`ShopGrid`、`ProductGrid`、`SearchBar`、`SearchFilters`、`SortSelect`、`ShopHeader`、`OriginInfoCard`、`StarBreakdown`、`ReviewList`、`ReviewForm`、`ProductList`、`MaterialSources`、`ShopSidebar` | import `@/lib/supabase`、自己抓資料 |
+| 區塊 | `src/components/sections/` | 一個畫面區塊一個元件，只吃 props，例如 `HomeHero`、`CategoryShortcuts`、`OriginLevelCards`、`ShopGrid`、`ProductGrid`、`SearchBar`、`SearchFilters`、`SortSelect`、`ShopHeader`、`OriginInfoCard`、`ReviewList`、`ReviewForm`、`ProductList`、`MaterialSources`、`ShopSidebar` | import `@/lib/supabase`、自己抓資料 |
 | 共用元件 | `src/components/ui/` | 按鈕、卡片、標章、星等等，只讀 design tokens | 知道業務邏輯 |
 | 資料與動作 | `src/lib/data/`（讀）、`src/lib/actions/`（寫：server action 加 zod 驗證、錯誤碼翻成中文） | 查詢、驗證、權限檢查 | 回傳畫面 |
 
 規則：
 
 - 每個區塊的 props 型別寫在同一個檔案並 export；資料層回傳的就是這個型別，換版面時資料層不動。
+- 星等分布長條是共用元件 `StarBreakdown`（`src/components/ui/`），區塊直接拿來用，不另做區塊版。
 - 每頁的區塊順序集中寫在頁面檔裡，換順序或拿掉一塊只改這裡。
 - 操作流程（例如評論表單分幾步、篩選用抽屜還是側欄）寫在區塊裡面，不散在頁面。
 - `check:tokens` 多擋一條：`src/components/sections/` 不能 import `@/lib/supabase`。

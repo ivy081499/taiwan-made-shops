@@ -1,25 +1,24 @@
-# 台灣製造店家網站
+# 支持台貨
 
-幫台灣人找到真正在台灣製造的店家與商品，支持國貨。第一個分類是「日用品」。
+讓台灣人找到台灣製造的店家、製造商與商品，靠政府資料和路人附證據的評論檢驗是不是真的台灣製。先做網站，第一個類別是日用品。
 
-## 技術
+規格、決策與進度一律以 `docs/` 為準，這份 README 只做入口：
 
-| 項目 | 用什麼 |
+| 文件 | 內容 |
 | --- | --- |
-| 網站框架 | Next.js 15（App Router、TypeScript） |
-| 樣式 | Tailwind CSS 4 |
-| 資料庫、登入、圖片 | Supabase（Postgres、Auth、Storage） |
-| 部署 | Vercel |
+| `docs/HANDOFF.md` | 開發交接：怎麼讀規格、開工前一致性檢查、里程碑順序 |
+| `docs/DECISIONS.md` | 決策紀錄（唯一正本） |
+| `docs/spec/` | 各章規格（架構、產品、頁面、資料、照片影片、登入與後台、設計、資安、帳號費用、分工、待定） |
+| `docs/milestones/` | 各里程碑的任務與驗收清單 |
+| `docs/sql/` | 資料庫 SQL 正本與測試 |
 
-## 開發階段
+## 產地分四類
 
-1. **第一階段（目前）**：只能瀏覽與搜尋。先收錄 100 家日用品店家。
-2. **第二階段**：路人可新增店家、寫評論（品質分數、產地可信度分開打分，附證據）。
-3. **第三階段**：店家認領、回覆評論、付費功能。
+台灣製造、台灣加工、台灣品牌國外製造、非台灣製造；店家可多選，商品只有一類。定義與可信度見 `docs/spec/01-product.md`。
 
-## 第一次在自己電腦上跑起來
+## 在自己電腦上跑起來
 
-需要先裝好 [Node.js](https://nodejs.org/) 20 以上的版本。
+需要 Node.js 20 以上。
 
 ```bash
 git clone https://github.com/ivy081499/taiwan-made-shops.git
@@ -28,43 +27,7 @@ npm install
 npm run dev
 ```
 
-打開瀏覽器到 http://localhost:3000 就能看到網站。還沒接 Supabase 時，畫面會顯示 3 筆範例店家。
-
-## 接上 Supabase（之後再做）
-
-1. 到 Supabase 建立專案（免費方案即可）。
-2. 在後台 SQL Editor 依序執行 `supabase/migrations/0001_shops.sql`。
-   `0002_reviews_and_claims.sql` 是第二階段才需要的。
-3. 把 `.env.example` 複製成 `.env.local`，填入 Project Settings → API 裡的網址與 anon key。
-4. 重新執行 `npm run dev`，網站就會改讀資料庫裡的店家。
-
-`.env.local` 不會被上傳到 GitHub，金鑰不要寫進程式碼。
-
-## 資料夾說明
-
-```
-src/
-  app/
-    page.tsx              首頁
-    search/page.tsx       搜尋頁（關鍵字、分類、縣市、產地等級）
-    shops/[slug]/page.tsx 店家頁
-    about/page.tsx        關於與產地等級說明
-  components/             共用畫面元件
-  lib/
-    types.ts              資料型別、產地等級、縣市清單
-    shops.ts              讀取店家資料（有 Supabase 讀資料庫，沒有就用範例）
-    sample-data.ts        範例店家
-    supabase.ts           Supabase 連線
-supabase/migrations/      資料庫結構 SQL
-```
-
-## 產地等級
-
-| 代碼 | 顯示文字 |
-| --- | --- |
-| `full` | 全台灣製造 |
-| `partial` | 部分台灣製造 |
-| `brand_only` | 台灣品牌、國外製造 |
+打開 http://localhost:3000。還沒設定 Supabase 環境變數時，畫面會用範例資料。環境變數清單見 `docs/spec/08-accounts-costs.md`，`.env.local` 不進 Git。
 
 ## 常用指令
 
@@ -72,5 +35,5 @@ supabase/migrations/      資料庫結構 SQL
 | --- | --- |
 | `npm run dev` | 開發模式 |
 | `npm run build` | 建置正式版本 |
-| `npm run start` | 執行建置好的版本 |
 | `npm run lint` | 檢查程式碼 |
+| `npm run check:spec` | 擋過時用語（掃 docs、src、supabase、scripts 和本檔） |

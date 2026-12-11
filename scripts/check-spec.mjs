@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 擋過時用語：讀 scripts/banned-terms.txt，掃 docs/、src/、supabase/、scripts/。
+// 擋過時用語：讀 scripts/banned-terms.txt，掃 docs/、src/、supabase/、scripts/ 和 README.md。
 // 用法：node scripts/check-spec.mjs（npm run check:spec）。有找到就列出檔名、行號並以 1 結束。
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -24,6 +24,7 @@ function walk(dir) {
   }
 }
 for (const d of ['docs', 'src', 'supabase', 'scripts']) walk(join(root, d));
+if (existsSync(join(root, 'README.md'))) files.push(join(root, 'README.md'));
 
 let hits = 0;
 for (const f of files) {
