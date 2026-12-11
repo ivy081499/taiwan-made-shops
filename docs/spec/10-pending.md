@@ -17,3 +17,13 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | 要不要開嵌入地圖 | 店家頁 | 只放「在 Google 地圖開啟」連結 | Ivy（Google Cloud 可能要綁卡） |
 | 網域 | 網址、登入回呼 | 用 `zhichi-taihuo.vercel.app` | Ivy（每年約 NT$500～800） |
 | 備份要不要排程 | 資安 | Ivy 每週手動跑 `scripts/backup.sh` | Ivy |
+
+### 等 Ivy 操作的步驟（M0 環境設定，12/11 晚）
+
+Claude Code 已做完能用指令做的部分（GitHub 已開 Dependabot 警示、secret scanning 與推送防護，加了 `.github/dependabot.yml`）。下面三項要 Ivy 在瀏覽器按授權，做完告訴 Claude Code，它會接著建專案、寫環境變數：
+
+| 服務 | Ivy 要做的事 | 做完後 Claude Code 接著做 |
+| --- | --- | --- |
+| Supabase | 沒帳號先到 https://supabase.com/dashboard/sign-up 用 GitHub 註冊；然後在終端機執行 `cd ~/Desktop/程式/taiwan-made-shops && npx supabase login`，瀏覽器按允許 | 建 zhichi-taihuo（Free、ap-northeast-1）、link、金鑰寫進 `.env.local`、M2 推 0001 |
+| Vercel | 沒帳號先到 https://vercel.com/signup 選 Hobby、用 GitHub 註冊；然後執行 `npx vercel login`，瀏覽器按允許 | link 專案 zhichi-taihuo、接 GitHub、加環境變數 |
+| Cloudflare | 執行 `npx wrangler login`，瀏覽器按允許（目前的授權少了權限）；R2 要不要綁卡由 Ivy 決定，不綁就 M8 前再問 | 建 R2 bucket、設 CORS；控制台步驟列清單給 Ivy |
