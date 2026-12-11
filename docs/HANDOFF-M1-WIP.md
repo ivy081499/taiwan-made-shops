@@ -28,7 +28,7 @@
    - `src/lib/data/products.ts`：`searchProducts`、`getProductBySlug`、`getProductsByShop`（含範例資料備援）
    - `package.json` 加 `import:gov` 指令
 3. 用 git worktree 開三個分支平行做（Ivy 12/11 指示），檔案分工：
-   - **M3 政府資料匯入**：只動 `scripts/`（匯入腳本、`industry-map.ts`、測試）。沒有 Supabase 登入前只做到 `--dry-run` 報表；正式匯入要 Ivy 看過報表。
+   - **M3 政府資料匯入**（12/11 深夜更新：由子代理 B 在 worktree `../tms-data` 做，主線不開 M3 分支，見 #7）：只動 `scripts/`、`data/`（匯入腳本、`industry-map.ts`、測試）。`package.json` 的 `import:gov` 已由主線加好。沒有 Supabase 登入前只做到 `--dry-run` 報表；正式匯入要 Ivy 看過報表。
    - **M4 首頁與搜尋**：`src/app/(site)/page.tsx`、`src/app/(site)/search/`、首頁與搜尋的 sections、`ShopCard`、`SearchForm`、`src/lib/validation/search.ts`、`copy.ts` 的 home／search 區。e2e 用 `PORT=3104`。
    - **M5 店家頁、商品頁、靜態頁**：`src/app/(site)/shops/`、`products/`、`about`、`terms`、`privacy`、`sitemap.ts`、`robots.ts`、`SiteHeader`、`SiteFooter`、店家頁 sections、`src/lib/data/` 的標章與連結讀取、`copy.ts` 的 shop／product／about／legal 區。政府資料出處文字放在店家頁產地說明卡與 /about。e2e 用 `PORT=3105`。
    - 子代理一律要求 commit；主視窗自己 `git show` 看 diff、自己跑 check:spec、typecheck、test、build 後再合併、push。

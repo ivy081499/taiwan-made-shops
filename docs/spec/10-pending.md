@@ -17,6 +17,9 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | 要不要開嵌入地圖 | 店家頁 | 只放「在 Google 地圖開啟」連結 | Ivy（Google Cloud 可能要綁卡） |
 | 網域 | 網址、登入回呼 | 用 `zhichi-taihuo.vercel.app` | Ivy（每年約 NT$500～800） |
 | 備份要不要排程 | 資安 | Ivy 每週手動跑 `scripts/backup.sh` | Ivy |
+| M3 政府資料腳本由哪個視窗做 | `scripts/`、`data/`、套件 | 依 Ivy 12/11 晚指示由視窗 B 做；新 Code A 不開 M3 分支；`package.json`、lockfile、`.gitignore` 只由 A 改（審查視窗判斷，見 #7） | Ivy（確認） |
+| Dependabot 大版本升級（Next 16、TypeScript 7、eslint-config-next 16、@types/node 26） | 套件 | 不合併；A 在 `.github/dependabot.yml` 忽略 major、react 與 react-dom 綁一起（審查視窗判斷，見 PR #1～#5） | Ivy（要升 Next 16 才改決策） |
+| `npm audit` high：Next 15 內附的 postcss | 套件、CI | A 先用 `overrides` 修；修不掉再請 Ivy 決定是否暫時例外（見 #6） | Ivy |
 
 ### 等 Ivy 操作的步驟（M0 環境設定，12/11 晚）
 

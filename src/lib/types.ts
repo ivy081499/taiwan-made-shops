@@ -99,6 +99,63 @@ export type Product = {
   created_at: string;
 };
 
+// 政府標章（certifications 表的公開欄位）
+export const CERT_SCHEMES = {
+  mit_smile: "MIT 微笑標章",
+  mit_gold: "臺灣金選",
+} as const;
+export type CertScheme = keyof typeof CERT_SCHEMES;
+
+export type Certification = {
+  id: string;
+  shop_id: string | null;
+  product_id: string | null;
+  scheme: CertScheme;
+  cert_no: string;
+  product_name: string | null;
+  product_model: string | null;
+  brand: string | null;
+  valid_until: string | null;
+  source_dataset: string;
+};
+
+// 店家社群與網路商店連結（shop_links 表）
+export const LINK_KINDS = {
+  instagram: "Instagram",
+  facebook: "Facebook",
+  threads: "Threads",
+  line_oa: "LINE 官方帳號",
+  youtube: "YouTube",
+  tiktok: "TikTok",
+  website: "官方網站",
+  shopee: "蝦皮",
+  pinkoi: "Pinkoi",
+  momo: "momo",
+  yahoo_store: "Yahoo 商城",
+  other_store: "其他網路商店",
+} as const;
+export type LinkKind = keyof typeof LINK_KINDS;
+
+export type ShopLink = {
+  id: string;
+  shop_id: string;
+  kind: LinkKind;
+  url: string;
+  label: string | null;
+  // owner／admin＝已確認；suggested＝路人提供，畫面標「未確認」
+  source: "owner" | "admin" | "suggested";
+};
+
+export type ProductFilters = {
+  q?: string;
+  categories?: string[];
+  origins?: OriginLevel[];
+  minVerify?: OriginVerification;
+  shopId?: string;
+  sort?: SortKey;
+  page?: number;
+};
+
 export type ShopFilters = {
   q?: string;
   categories?: string[];

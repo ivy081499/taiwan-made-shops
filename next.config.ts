@@ -6,9 +6,10 @@ const isDev = process.env.NODE_ENV === "development";
 const SUPABASE = "https://*.supabase.co";
 const TURNSTILE = "https://challenges.cloudflare.com";
 // Cloudflare R2：公開讀取網址（照片影片）與預簽上傳網址
-const MEDIA = [process.env.NEXT_PUBLIC_MEDIA_BASE_URL ? new URL(process.env.NEXT_PUBLIC_MEDIA_BASE_URL).origin : "", "https://*.r2.dev"]
-  .filter(Boolean)
-  .join(" ");
+// 有設定公開網域就只允許它；沒設定時才暫用 *.r2.dev（萬用字元等於任何人的 bucket 都能載入）
+const MEDIA = process.env.NEXT_PUBLIC_MEDIA_BASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_MEDIA_BASE_URL).origin
+  : "https://*.r2.dev";
 const R2_UPLOAD = "https://*.r2.cloudflarestorage.com";
 
 const csp = [
