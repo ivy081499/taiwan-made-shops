@@ -1,5 +1,57 @@
 @import "tailwindcss";
+/* 主題：改版時只換這一行 */
+@import "../styles/themes/default.css";
 
-@theme {
-  --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+/*
+ * 讓 /dev/ui 能固定顯示 hover、focus 狀態：
+ * 包在 .force-hover／.force-focus 裡的元件，會套用 hover:／focus-visible: 的樣式。
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &:where(.force-hover *) {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &:where(.force-focus *) {
+    @slot;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+  }
+  /* 所有可互動元素都有看得見的焦點外框 */
+  :focus-visible,
+  .force-focus :is(a, button, input, select, textarea, [role="tab"]) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 calc(var(--focus-ring-width) + 3px) color-mix(in srgb, var(--focus-ring-color) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

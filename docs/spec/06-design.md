@@ -38,4 +38,4 @@ Ivy 的決定：**先把功能做出來，樣式模組化，之後再改。** �
 
 ### 無障礙底線（改版也不能破）
 
-- 文字與背景對比至少 4.5:1，大字 3:1；每個互動元件有看得見的 focus；支援 `prefers-reduced-motion`。
+- 文字與背景對比至少 4.5:1，大字 3:1（主題 B 的 `--color-text-muted` 放在 `--color-surface-muted` 上只有 4.05:1，小字不可這樣搭，次要文字放在 `bg`／`surface` 上）；每個互動元件有看得見的 focus；支援 `prefers-reduced-motion`。

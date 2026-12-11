@@ -1,14 +1,24 @@
 import type { Metadata } from "next";
+import { Noto_Sans_TC } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ToastProvider } from "@/components/ui/Toast";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 import "./globals.css";
+
+const notoSansTC = Noto_Sans_TC({
+  weight: ["400", "500", "700"],
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-noto-sans-tc",
+});
 
 export const metadata: Metadata = {
   title: {
-    default: "支持台貨",
-    template: "%s｜支持台貨",
+    default: SITE_NAME,
+    template: `%s｜${SITE_NAME}`,
   },
-  description: "找到真正在台灣製造的店家與商品，支持台貨。",
+  description: SITE_TAGLINE,
 };
 
 export default function RootLayout({
@@ -17,11 +27,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-Hant-TW">
-      <body className="min-h-screen bg-stone-50 text-stone-900 antialiased">
-        <SiteHeader />
-        <main className="mx-auto max-w-5xl px-4 py-10">{children}</main>
-        <SiteFooter />
+    <html lang="zh-Hant-TW" className={notoSansTC.variable}>
+      <body className="flex min-h-screen flex-col bg-bg text-text antialiased">
+        <ToastProvider>
+          <SiteHeader />
+          <main className="mx-auto w-full max-w-content flex-1 px-4 py-section">{children}</main>
+          <SiteFooter />
+        </ToastProvider>
       </body>
     </html>
   );

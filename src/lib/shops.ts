@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { createAnonClient } from "./supabase/server";
 import { SAMPLE_SHOPS } from "./sample-data";
 import type { Shop, ShopFilters } from "./types";
 
@@ -15,6 +15,7 @@ function matches(shop: Shop, f: ShopFilters) {
 }
 
 export async function getShops(filters: ShopFilters = {}): Promise<Shop[]> {
+  const supabase = createAnonClient();
   if (!supabase) return SAMPLE_SHOPS.filter((s) => matches(s, filters));
 
   let query = supabase
@@ -38,6 +39,7 @@ export async function getShops(filters: ShopFilters = {}): Promise<Shop[]> {
 }
 
 export async function getShopBySlug(slug: string): Promise<Shop | null> {
+  const supabase = createAnonClient();
   if (!supabase) return SAMPLE_SHOPS.find((s) => s.slug === slug) ?? null;
 
   const { data, error } = await supabase

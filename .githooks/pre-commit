@@ -1,0 +1,3 @@
+#!/bin/sh
+# 提交前擋過時用語（見 docs/HANDOFF.md「開工前一致性檢查」第 6 點）
+npm run -s check:spec || exit 1

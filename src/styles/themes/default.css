@@ -1,0 +1,88 @@
+/*
+ * 主題 B（暖色選物），值照 docs/spec/06-design.md 的表。
+ * 全站顏色、字體、字級、間距、圓角、陰影都在這裡。
+ * 視覺改版時新增 themes/xxx.css，並把 globals.css 的 import 換過去即可。
+ */
+@theme {
+  /* 清掉 Tailwind 預設色票，避免頁面直接用預設顏色 */
+  --color-*: initial;
+
+  /* 顏色（規格表） */
+  --color-bg: #f2ede5;
+  --color-surface: #fbf8f3;
+  --color-surface-muted: #e8e0d4;
+  --color-text: #2e2621;
+  --color-text-muted: #76695e;
+  --color-border: #ddd3c6;
+  --color-primary: #6f7f5f;
+  --color-primary-strong: #5e6b50;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #b8714d;
+  --color-accent-strong: #91593c;
+  --color-success: #5d7050;
+  --color-warning: #895f20;
+  --color-danger: #a84c37;
+  --color-star: #c98c3a;
+
+  /* 產地四類（標章另有文字＋圖示，不只靠顏色） */
+  --color-origin-made: #5d7050;
+  --color-origin-processed: #4d6a7a;
+  --color-origin-brand: #895f20;
+  --color-origin-not: #716558;
+
+  /* 補充 token：由上面的值推出，換主題時跟著變 */
+  --color-border-strong: color-mix(in srgb, var(--color-text-muted) 70%, var(--color-border));
+  --color-primary-hover: color-mix(in srgb, var(--color-primary-strong) 85%, var(--color-text));
+  --color-primary-surface: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  --color-danger-surface: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface));
+  --color-warning-surface: color-mix(in srgb, var(--color-warning) 7%, var(--color-surface));
+  --color-success-surface: color-mix(in srgb, var(--color-success) 7%, var(--color-surface));
+
+  /* 字體（--font-noto-sans-tc 由 next/font 在 layout 設定） */
+  --font-sans: var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-heading: var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  /* 字級 */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1rem;
+  --text-base--line-height: 1.7;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.5;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.3;
+
+  /* 間距（其餘沿用 Tailwind 間距尺度） */
+  --spacing-section: 3rem;
+  --spacing-card: 1.25rem;
+
+  /* 圓角（規格：pill 999px、sm 14px、md 24px、lg 32px） */
+  --radius-sm: 14px;
+  --radius-md: 24px;
+  --radius-lg: 32px;
+  --radius-pill: 999px;
+
+  /* 陰影：卡片用框線不用陰影；浮層（Dialog、Toast）才有陰影 */
+  --shadow-card: none;
+  --shadow-popover: 0 8px 24px -4px color-mix(in srgb, var(--color-text) 18%, transparent);
+
+  /* 焦點：3px 主色光暈 */
+  --focus-ring-width: 3px;
+  --focus-ring-color: var(--color-primary);
+
+  /* 版面寬度：內容最寬 1200px */
+  --container-content: 1200px;
+  --container-prose: 45rem;
+}
+
+/* 文件命名的間距 token（--space-*），與上面的 Tailwind 尺度同值 */
+:root {
+  --space-section: var(--spacing-section);
+  --space-card: var(--spacing-card);
+}
