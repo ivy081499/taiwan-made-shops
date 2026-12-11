@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { getPublishedShopsByIds } from "../../_data/shops-by-id";
+import { getPublishedShopsByIds } from "@/lib/data/shops";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
 import { OriginInfoCard } from "@/components/sections/OriginInfoCard";
 import { ReportLink, ReviewsComing } from "@/components/sections/PageFooterNote";

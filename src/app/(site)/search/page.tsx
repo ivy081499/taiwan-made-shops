@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { getPublishedShopsByIds } from "../_data/shops-by-id";
 import { ActiveFilters } from "@/components/sections/ActiveFilters";
 import { ProductGrid } from "@/components/sections/ProductCard";
 import { SearchBar } from "@/components/sections/SearchBar";
@@ -23,7 +22,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { COPY } from "@/lib/copy";
 import { getCategories, subCategories } from "@/lib/data/categories";
 import { searchProducts } from "@/lib/data/products";
-import { getShopBySlug, searchShops } from "@/lib/data/shops";
+import { getPublishedShopsByIds, getShopBySlug, searchShops } from "@/lib/data/shops";
 import { DEFAULT_SORT } from "@/lib/site";
 import { SORTS, type Product, type Shop } from "@/lib/types";
 import { parseSearchParams } from "@/lib/validation/search";

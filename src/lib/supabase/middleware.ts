@@ -1,13 +1,27 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { AUTH_COOKIE_OPTIONS } from "@/lib/auth/cookies";
+import { isProtectedPath, loginPath } from "@/lib/auth/routes";
 import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "./env";
 
-// 每個請求更新 Supabase 登入 cookie（照 @supabase/ssr 官方寫法）
+// 沒登入開 /me、/onboarding → /login?next=原頁；把這次更新過的 cookie 一起帶上
+function redirectToLogin(request: NextRequest, from?: NextResponse) {
+  const { pathname, search } = request.nextUrl;
+  const res = NextResponse.redirect(new URL(loginPath(`${pathname}${search}`), request.url));
+  from?.cookies.getAll().forEach((c) => res.cookies.set(c));
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
+// 每個請求更新 Supabase 登入 cookie（照 @supabase/ssr 官方寫法），cookie 用 HttpOnly、Secure、SameSite=Lax
 export async function updateSession(request: NextRequest) {
+  const needsLogin = isProtectedPath(request.nextUrl.pathname);
   let response = NextResponse.next({ request });
-  if (!hasSupabase) return response;
+  // 沒設定 Supabase 時沒有人能登入
+  if (!hasSupabase) return needsLogin ? redirectToLogin(request) : response;
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookieOptions: AUTH_COOKIE_OPTIONS,
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -16,13 +30,17 @@ export async function updateSession(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
-          response.cookies.set(name, value, options),
+          response.cookies.set(name, value, { ...options, ...AUTH_COOKIE_OPTIONS }),
         );
       },
     },
   });
 
   // 不要在 createServerClient 和 getUser 之間加其他程式
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (needsLogin && !user) return redirectToLogin(request, response);
   return response;
 }
