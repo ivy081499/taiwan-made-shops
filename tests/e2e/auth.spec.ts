@@ -25,7 +25,7 @@ test("登入頁沒有 serious 以上的無障礙問題", async ({ page }) => {
   expect(bad.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
-for (const path of ["/me", "/me/export", "/onboarding"]) {
+for (const path of ["/me", "/me/export", "/onboarding", "/shops/new"]) {
   test(`未登入開 ${path} 導去 /login 並帶 next`, async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login(\?|$)/);

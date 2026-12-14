@@ -137,7 +137,7 @@ export default async function SearchPage({ searchParams }: Props) {
                       <ButtonLink href={clearHref} variant="secondary">
                         清除全部篩選
                       </ButtonLink>
-                      {state.q && <ButtonLink href="/about#suggest">建議店家</ButtonLink>}
+                      {state.q && <ButtonLink href="/shops/new">建議店家</ButtonLink>}
                     </>
                   }
                 />

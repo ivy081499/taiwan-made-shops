@@ -86,7 +86,7 @@ test("沒結果時有清除全部篩選與建議店家", async ({ page }) => {
   await page.goto("/search?q=不存在的東西xyz");
   await expect(page.getByText("找不到符合的店家。")).toBeVisible();
   await expect(page.getByRole("link", { name: "清除全部篩選" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "建議店家" }).last()).toBeVisible();
+  await expect(page.getByRole("link", { name: "建議店家" }).last()).toHaveAttribute("href", "/shops/new");
 });
 
 test("資安：亂塞參數、特殊字元不會 500", async ({ page }) => {
