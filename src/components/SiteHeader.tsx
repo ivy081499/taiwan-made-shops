@@ -15,9 +15,10 @@ const linkClass =
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-surface">
+    <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
       <div className="mx-auto flex max-w-content items-center justify-between gap-4 px-4 py-2">
-        <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-lg font-bold text-text">
+        <Link href="/" className="inline-flex min-h-11 shrink-0 items-center gap-2 font-heading text-xl font-bold tracking-wide text-primary-strong">
+          <span aria-hidden="true" className="inline-flex size-7 items-center justify-center rounded-[4px] bg-accent text-xs leading-none font-bold text-primary-contrast">台</span>
           {SITE_NAME}
         </Link>
 
@@ -32,7 +33,7 @@ export function SiteHeader() {
             name="q"
             maxLength={100}
             placeholder={COPY.search.keywordPlaceholder}
-            className="min-h-11 w-full rounded-pill border border-border-strong bg-surface px-4 text-base text-text placeholder:text-text-muted"
+            className="min-h-11 w-full rounded-md border border-border-strong bg-bg px-4 text-base text-text placeholder:text-text-muted"
           />
         </form>
 

@@ -57,7 +57,7 @@ export default function DevUiPage() {
       <div>
         <h1 className="text-3xl font-bold">元件總覽</h1>
         <p className="mt-2 text-text-muted">
-          改 src/styles/themes/default.css 的 tokens，這頁會跟著變。hover、focus 欄位是強制顯示的樣式。
+          改 src/styles/themes/indigo.css 的 tokens，這頁會跟著變。hover、focus 欄位是強制顯示的樣式。
         </p>
       </div>
 

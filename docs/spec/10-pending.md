@@ -13,11 +13,10 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | 國定假日要不要算進 7 個工作天 | 檢舉到期日 | 只跳過週六日 | Ivy |
 | 寄信服務 | M10 以後 | 先手動寄，後台給範本 | Ivy |
 | 付費功能內容與金流 | 階段 3 以後 | 不做 | Ivy |
-| 正式視覺風格 | M12 | 主題 B | Ivy |
 | 要不要開嵌入地圖 | 店家頁 | 只放「在 Google 地圖開啟」連結 | Ivy（Google Cloud 可能要綁卡） |
 | 網域 | 網址、登入回呼 | 用 `zhichi-taihuo.vercel.app` | Ivy（每年約 NT$500～800） |
 | 備份要不要排程 | 資安 | Ivy 每週手動跑 `scripts/backup.sh` | Ivy |
-| M3 正式匯入範圍 | 匯入、Supabase 免費額度 | 決策寫「全部匯入」，所以 `--write` 預設全部；但全部約 24.6 萬個商品、估 300～450MB，會碰到 Supabase Free 500MB。有效標章只有 3 萬筆、611 家，可用 `--valid-only`。報表在 `data/reports/dry-run-2026-12-11.md`，`scripts/README-gov-import.md`「待 Ivy 確認」有 11 點 | Ivy（看報表後決定全部或只匯有效） |
+| M3 匯入後的資料庫容量 | Supabase 方案 | 12/14 Ivy 決定全部匯入（`--write` 預設全部）。約 24.6 萬個商品、估 300～450MB，接近 Supabase Free 500MB 上限，匯入後要看實際用量；超過就要升 Pro（每月 US$25，約 NT$800） | Ivy（匯入後看用量決定升不升級） |
 | 服飾、建材等沒有對應小類 | M3 類別 | 成衣、內衣、毛衣、泳裝約 5.4 萬個商品和建材、農藥、動物用藥都放「其他」；要不要加「衣物」小類或不匯非日用品 | Ivy |
 | 只有臺灣金選標章的出處文字 | 店家頁產地說明卡 | 卡片出處只有規格給的微笑標章原文；/about 列了金選資料集。金選要不要另一段卡片出處 | Ivy |
 | Dependabot 大版本升級（Next 16、TypeScript 7、eslint-config-next 16、@types/node 26） | 套件 | 已在 `.github/dependabot.yml` 忽略 major、react 一組升；舊 PR #1～#5 已自動關閉；react 19.3.1 由 #13 升好 | Ivy（要升 Next 16 才改決策） |
@@ -29,7 +28,6 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | onboarding 同意框幾個 | M7 | 12/14 頁面規格已改成兩個，和登入規格、程式一致 | Ivy（確認） |
 | 刪除帳號怎麼做 | M7 /me | 本人公開評論改隱藏、暱稱改「已刪除的會員」、Supabase Auth 軟刪除（不能再登入、Email 清掉）；同一 Google／LINE 再登入會變新帳號。還沒在真的 Supabase 上測 | Ivy 與律師 |
 | M8 照片影片（R2） | M8 | 文字評論、星等分區、評論區已上（PR #22）；照片影片要 R2 授權與是否綁卡，在那之前「非台灣製造」等需要證據的回報送不出去（畫面有說明）；刪評論時要一併刪 R2 檔（已留 TODO） | Ivy（R2 授權、綁卡） |
-| M12 正式視覺 | M12 | 新增兩個候選主題檔（`src/styles/themes/candidate-a-clear.css` 清爽藍綠、`candidate-c-retro.css` 台式復古），只換顏色、對比都達標；沒有切換 | Ivy（挑一個或給參考圖） |
 | 檢舉證據檔大小 | M10 /report | Vercel 一次請求約 4.5MB 上限，證據檔改成合計 4MB（spec 原本每個 5MB）；要更大得改成直接傳到儲存空間 | Ivy（夠用就不動） |
 | 管理員 Google 帳號兩步驟驗證 | M10 驗收 | 程式做不到，要 Ivy 自己在 Google 帳號開 | Ivy（開好告訴 Claude Code） |
 | 社群認領的貼文截圖 | M11 | R2 開通前不存伺服器截圖（`snapshot_key` 空著），只存網址與找到的文字；抓不到時申請人自己上傳截圖到 `claim-docs` | —（R2 開通後補） |

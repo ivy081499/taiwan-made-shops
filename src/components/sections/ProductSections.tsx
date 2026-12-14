@@ -28,7 +28,7 @@ export function ProductHeader({ product, categoryName }: ProductHeaderProps) {
         </Badge>
         <Link
           href={searchHref({ type: "products", categories: [product.category] })}
-          className="inline-flex min-h-11 items-center rounded-pill border border-border bg-surface px-3 text-sm text-text hover:bg-surface-muted"
+          className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-3 text-sm text-text hover:bg-surface-muted"
         >
           #{categoryName}
         </Link>

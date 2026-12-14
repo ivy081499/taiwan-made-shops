@@ -13,7 +13,7 @@
 | 里程碑 | 狀態 | 在哪 |
 | --- | --- | --- |
 | M0～M2 | 完成（本機）；雲端 db push 等 Supabase 登入 | main |
-| M3 政府資料匯入 | 腳本、dry-run 報表、出處文字完成；正式匯入等 Supabase＋Ivy 決定範圍（全部或只匯有效標章） | main（PR #18） |
+| M3 政府資料匯入 | 腳本、dry-run 報表、出處文字完成；Ivy 決定全部匯入，正式匯入等 Supabase 登入 | main（PR #18） |
 | M4、M5 頁面 | 完成 | main（PR #15） |
 | M6 部署 | 未開始，等 Vercel 登入 | — |
 | M7 登入 | 完成（本機與 e2e 冒煙）；真的登入等 Supabase＋Google／LINE 設定 | main（PR #16） |
@@ -21,8 +21,8 @@
 | M9 路人新增店家 | 完成（本機與 e2e 冒煙）；真的寫入等 Supabase | main（PR #19） |
 | M10 檢舉與後台 | 完成（本機、資料庫規則測試、e2e 冒煙）；真的操作等 Supabase；管理員 Google 兩步驟驗證要 Ivy 開 | main（PR #20） |
 | M11 認領、回覆、店家後台 | 完成（本機、資料庫規則測試、e2e 冒煙）；0003 已放進 migrations，db push 等 Supabase；頁首補上登入與帳號選單 | main（PR #23） |
-| M13 原料與製造來源 | 完成（店家後台新增、對方確認才公開、後台總覽；db push 等 Supabase） | PR #24 |
-| M12 視覺 | 等 Ivy 選風格。main 有兩個候選檔；分支 `m12-visual` 有另一組三套候選（未合併） | main、`m12-visual` |
+| M13 原料與製造來源 | 完成（店家後台新增、對方確認才公開、後台總覽；db push 等 Supabase） | main（PR #24） |
+| M12 視覺 | 完成：正式主題「藍染」（明體標題、藍染主視覺、產地卡、等級刻度）；舊主題 B 與候選檔留著沒用到 | main（PR #25） |
 | M14 徽章 | 待定，不做 | — |
 
 ## 12/14 深夜改了哪些規格（新決定取代舊內容）
@@ -41,7 +41,7 @@
 | `claude/m3-gov-import`（`tms-data`）、`claude/m9-add-shop`（`tms-addshop`）、`claude/m10-admin`（`tms-admin`） | 都已合進 main | 可刪（沒刪，留給 Ivy 決定） |
 | `claude/followups-after-m4m5`、`claude/m3-m5-prep-wip`、`claude/react-19.3.1`、`claude/m7-migration-0002`、`claude/sitemap-data`、`claude/shared-interfaces-and-fixes`、`claude/m12-theme-candidates`、`claude/m4-m5-pages`、`claude/m7-auth`、`claude/docs-overnight` | 都已合進 main | 可刪（沒刪） |
 | `review` | 審查視窗的紀錄，已合進 main | 不動 |
-| `m12-visual` | 落後 main，多 1 個 WIP commit | 等 Ivy 選風格 |
+| `m12-visual` | 落後 main，多 1 個 WIP commit | 已被藍染取代，可刪（沒刪） |
 | dependabot 6 個遠端分支 | 大版本或已被取代 | 不合 |
 
 - `git stash` 有一筆 12/11 的舊備份（內容已合進 M1），沒刪。
@@ -58,7 +58,6 @@
 
 ## 已知問題
 
-- 主題 B 有三處顏色對比不到 4.5:1（`m12-visual` 分支的 10-pending 有數字），改版時一起修。
 - e2e 剛啟動開發伺服器時，首頁 Tab 或 axe 測試偶爾失敗一次，重跑就過。
 
 ## 下一步

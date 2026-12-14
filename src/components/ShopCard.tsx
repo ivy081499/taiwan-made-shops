@@ -15,9 +15,9 @@ export function ShopCard({ shop, categoryNames }: { shop: Shop; categoryNames?: 
   return (
     <Link
       href={`/shops/${shop.slug}`}
-      className={cx(cardClass, "flex flex-col gap-2 transition-colors hover:border-border-strong")}
+      className={cx(cardClass, "flex flex-col gap-2.5 transition-colors hover:border-primary")}
     >
-      <h3 className="font-semibold text-text">{shop.name}</h3>
+      <h3 className="font-heading text-lg font-bold text-text">{shop.name}</h3>
       <div className="flex flex-wrap gap-1.5">
         {shop.origin_levels.map((o) => (
           <OriginBadge key={o} level={o} />

@@ -42,11 +42,11 @@ export default async function HomePage() {
       <OriginLevelCards title={COPY.home.howItWorksTitle} items={ORIGIN_ITEMS} moreLabel="看判斷方式" />
 
       <section aria-labelledby="home-latest">
-        <div className="mb-3 flex items-end justify-between gap-4">
-          <h2 id="home-latest" className="text-xl font-semibold">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <h2 id="home-latest" className="font-heading text-2xl font-bold">
             {COPY.home.latestShops}
           </h2>
-          <Link href="/search" className="inline-flex min-h-11 items-center text-sm text-primary-strong underline-offset-4 hover:underline">
+          <Link href="/search" className="inline-flex min-h-11 items-center text-sm text-primary-strong underline underline-offset-4">
             看全部店家
           </Link>
         </div>
