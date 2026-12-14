@@ -17,7 +17,9 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | 要不要開嵌入地圖 | 店家頁 | 只放「在 Google 地圖開啟」連結 | Ivy（Google Cloud 可能要綁卡） |
 | 網域 | 網址、登入回呼 | 用 `zhichi-taihuo.vercel.app` | Ivy（每年約 NT$500～800） |
 | 備份要不要排程 | 資安 | Ivy 每週手動跑 `scripts/backup.sh` | Ivy |
-| M3 政府資料腳本由哪個視窗做 | `scripts/`、`data/`、套件 | 12/11 深夜由子代理 B 做（worktree `tms-data`）；套件與設定只由主線改（#7） | Ivy（確認） |
+| M3 正式匯入範圍 | 匯入、Supabase 免費額度 | 決策寫「全部匯入」，所以 `--write` 預設全部；但全部約 24.6 萬個商品、估 300～450MB，會碰到 Supabase Free 500MB。有效標章只有 3 萬筆、611 家，可用 `--valid-only`。報表在 `data/reports/dry-run-2026-12-11.md`，`scripts/README-gov-import.md`「待 Ivy 確認」有 11 點 | Ivy（看報表後決定全部或只匯有效） |
+| 服飾、建材等沒有對應小類 | M3 類別 | 成衣、內衣、毛衣、泳裝約 5.4 萬個商品和建材、農藥、動物用藥都放「其他」；要不要加「衣物」小類或不匯非日用品 | Ivy |
+| 只有臺灣金選標章的出處文字 | 店家頁產地說明卡 | 卡片出處只有規格給的微笑標章原文；/about 列了金選資料集。金選要不要另一段卡片出處 | Ivy |
 | Dependabot 大版本升級（Next 16、TypeScript 7、eslint-config-next 16、@types/node 26） | 套件 | 已在 `.github/dependabot.yml` 忽略 major、react 一組升；舊 PR #1～#5 已自動關閉；react 19.3.1 由 #13 升好 | Ivy（要升 Next 16 才改決策） |
 | `npm audit` high：Next 15 內附的 postcss | 套件、CI | 已用 `overrides` 修好（#9），audit 0 個漏洞 | —（已解決，Ivy 看過可刪此列） |
 | 搜尋類別網址參數叫 `cat` 還是 `category` | M4 搜尋網址 | 12/14 規格已改成和程式一樣用 `category` | Ivy（要改回 `cat` 再說） |
