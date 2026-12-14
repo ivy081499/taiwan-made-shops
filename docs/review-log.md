@@ -33,3 +33,10 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 | --- | --- | --- | --- |
 | main（規格一致性、STATUS） | PR #17 | 通過（check:spec、lint） | 5 處規格衝突已照 DECISIONS／SQL 修正 |
 | 分支 claude/m3-gov-import | 本輪合併 | 通過（check:spec、lint、test 199、build、typecheck；dry-run 重跑筆數一致） | 稽核：`--write` 沒有金鑰就拒絕、必須明確指定 `--dry-run` 或 `--write`；下載與快取在 .gitignore；正式匯入範圍（全部或只匯有效）等 Ivy |
+
+## 2026-12-14 第 4 輪（M9、M10 合併前自審）
+
+| 對象 | commit | 結果 | 備註 |
+| --- | --- | --- | --- |
+| 分支 claude/m9-add-shop | PR #19 | 通過（check:spec、lint、typecheck、test 216、build、e2e） | 稽核：寫入只用登入 client，RLS 與每天 5 家限制是最後一道關；路人官網改存成未確認連結；http 與非官方網域被擋 |
+| 分支 claude/m10-admin | PR #20 | 通過（check:spec、check:tokens、lint、typecheck、test 230、build、e2e） | 稽核：後台 middleware 與頁面兩道關回 404；每個 action 重新確認管理員；證據檔看檔頭；處理紀錄改不了刪不掉（資料庫測試）；IP 只存雜湊 |

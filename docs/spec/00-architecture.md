@@ -13,13 +13,10 @@
 | 防機器人 | Cloudflare Turnstile | 免費；用在第一次發文、上傳、新增店家、匿名檢舉 |
 | 測試 | Vitest（邏輯）、Playwright（頁面冒煙測試） | 新增 |
 
-骨架目前有的東西：
+目前的進度與每個里程碑在哪個分支，看 `docs/STATUS.md`；這裡只寫架構。
 
-- 頁面：`/`、`/search`、`/shops/[slug]`、`/about`、404。
-- `src/lib/types.ts`：產地等級（`made_in_taiwan`／`processed_in_taiwan`／`taiwan_brand`／`not_taiwan`）、可信度（`official`／`evidence`／`self_declared`）、縣市清單、`Shop` 型別。
-- `src/lib/data/shops.ts`、`categories.ts`：有 Supabase 環境變數就讀資料庫（店家走 `search_shops`），沒有就用 `sample-data.ts` 的範例（3 家店、1 個商品、21 個小類），篩選與排序規則和 SQL 一樣。
-- `supabase/migrations/`：舊的 `0001_shops.sql`、`0002_reviews_and_claims.sql` 從沒執行過，已刪除；現在只有 README，M2 起依里程碑放入 `docs/sql/` 的檔案。
-- 元件：`OriginBadge`、`SearchForm`、`ShopCard`、`SiteHeader`、`SiteFooter`。
+- 有 Supabase 環境變數就讀資料庫，沒有就用 `src/lib/sample-data.ts` 的範例資料（篩選與排序規則和 SQL 一樣），所以沒接雲端也能跑頁面與 e2e。
+- 資料庫正本在 `docs/sql/`，到里程碑才複製到 `supabase/migrations/`（目前放了 0001、0002）。
 
 資料夾慣例（在骨架上擴充）：
 
@@ -31,7 +28,7 @@ src/
     me/                我的評論、我新增的店家（階段 2）
     admin/             管理後台（階段 2）
     dashboard/         店家後台（階段 3）
-    api/               route handlers（LINE 登入、檢舉表單）
+    api/               route handlers（需要時才加；登入走 Supabase，檢舉走 server action）
   components/
     ui/                共用元件，只讀 design tokens
     sections/          畫面區塊，只吃 props（見 spec/02-pages.md「版面架構」）
