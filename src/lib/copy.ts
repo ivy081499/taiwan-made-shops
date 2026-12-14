@@ -66,8 +66,6 @@ type Copy = {
     onlineOnly: string;
     productsTitle: string;
     productsEmpty: string;
-    reviewsComingTitle: string;
-    reviewsComingBody: string;
   };
   product: {
     shopCardTitle: string;
@@ -135,8 +133,6 @@ export const COPY: Copy = {
     onlineOnly: "網路商店，沒有實體地址",
     productsTitle: "商品",
     productsEmpty: "還沒有收錄商品。",
-    reviewsComingTitle: "評論功能即將開放",
-    reviewsComingBody: "下一階段開放登入後寫評論：星等代表品質，並可回報買到的是哪一類產地。",
   },
   product: {
     shopCardTitle: "販售店家",

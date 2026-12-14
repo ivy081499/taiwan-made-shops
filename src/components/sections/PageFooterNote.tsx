@@ -1,16 +1,4 @@
 import Link from "next/link";
-import { EmptyState } from "@/components/ui/EmptyState";
-
-export type ReviewsComingProps = { title: string; body: string };
-
-// 評論區（階段 1）：先顯示「評論功能即將開放」
-export function ReviewsComing({ title, body }: ReviewsComingProps) {
-  return (
-    <section aria-label="評論">
-      <EmptyState title={title} description={body} />
-    </section>
-  );
-}
 
 export type ReportLinkProps = { shopSlug: string; productSlug?: string };
 
