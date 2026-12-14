@@ -2,38 +2,45 @@
 
 > 給下一個接手的人：先讀這份，再讀 `docs/DECISIONS.md`、`docs/spec/10-pending.md`。每次合併後更新本檔。
 
-最後更新：2026-12-14
+最後更新：2026-12-14 深夜
 
 ## 一句話
 
-階段 1 的頁面（首頁、搜尋、店家頁、商品頁、靜態頁）和 M7 登入都在 main；所有雲端步驟（Supabase、Vercel、R2、CI 權限）都卡在 Ivy 登入，網站目前只用範例資料跑。
+階段 1 全部頁面、M7 登入、M9 路人新增店家、M10 檢舉與管理後台都在 main；所有雲端步驟（Supabase、Vercel、R2、CI 權限）都卡在 Ivy 登入，網站目前只用範例資料跑，登入後才能用的功能（新增店家、檢舉表單、後台）只測到「沒登入會被擋」。
 
 ## 里程碑
 
 | 里程碑 | 狀態 | 在哪 |
 | --- | --- | --- |
 | M0～M2 | 完成（本機）；雲端 db push 等 Supabase 登入 | main |
-| M3 政府資料匯入 | 腳本與 dry-run 報表完成；第 8 點出處文字要補；正式匯入等 Supabase＋Ivy 看報表 | 分支 `claude/m3-gov-import`（worktree `tms-data`） |
+| M3 政府資料匯入 | 腳本、dry-run 報表、出處文字完成；正式匯入等 Supabase＋Ivy 決定範圍（全部或只匯有效標章） | main（PR #18） |
 | M4、M5 頁面 | 完成 | main（PR #15） |
 | M6 部署 | 未開始，等 Vercel 登入 | — |
 | M7 登入 | 完成（本機與 e2e 冒煙）；真的登入等 Supabase＋Google／LINE 設定 | main（PR #16） |
 | M8 評論與照片影片 | 未開始；照片影片要 R2 授權 | — |
-| M9 路人新增店家 | **其實沒開工**：worktree `tms-addshop` 只開了分支，和 main 同一個 commit、沒有改動 | 分支 `claude/m9-add-shop` |
-| M10 檢舉與後台 | **其實沒開工**：worktree `tms-admin` 同上 | 分支 `claude/m10-admin` |
+| M9 路人新增店家 | 完成（本機與 e2e 冒煙）；真的寫入等 Supabase | main（PR #19） |
+| M10 檢舉與後台 | 完成（本機、資料庫規則測試、e2e 冒煙）；真的操作等 Supabase；管理員 Google 兩步驟驗證要 Ivy 開 | main（PR #20） |
 | M11、M13 | 未開始（只需本機放 migration，db push 等 Supabase） | — |
-| M12 視覺 | 等 Ivy 選風格。main 有兩個候選檔；分支 `m12-visual` 有上一位未提交的另一組三套候選（12/14 已提交保存並推上 GitHub，未合併） | main、`m12-visual` |
+| M12 視覺 | 等 Ivy 選風格。main 有兩個候選檔；分支 `m12-visual` 有另一組三套候選（未合併） | main、`m12-visual` |
 | M14 徽章 | 待定，不做 | — |
 
-## 分支與工作區（12/14 盤點）
+## 12/14 深夜改了哪些規格（新決定取代舊內容）
 
-| 分支 | 和 main 的關係 | 處理 |
+- 開工前一致性檢查：能照決策紀錄或 SQL 判斷的衝突直接改正，不再停下來等；只有 Ivy 才能決定的事記進 10-pending。
+- 後台商品隱藏、恢復與確認路人連結改走 `moderate()`（0002 加了對應動作）。
+- 匿名檢舉的 IP 限速次數記在資料庫 `rate_limit_hits`（只存 IP 雜湊）；匿名檢舉由表單的 server action 寫入。
+- 後台「顯示聯絡信箱」記一筆 `reveal_email` 處理紀錄。
+- 檢舉證據檔合計 4MB（Vercel 請求上限），記在 10-pending。
+- `docs/spec/00-architecture.md` 的「骨架現況」舊段落刪掉，改指到本檔；`HANDOFF-M1-WIP.md` 舊內容已完成，只留一行指引。
+
+## 分支與工作區
+
+| 分支／工作區 | 狀態 | 處理 |
 | --- | --- | --- |
-| `claude/docs-overnight` | 比 main 多 1 個文件 commit＋12/14 規格修正 | 12/14 合進 main |
-| `claude/m3-gov-import` | 多 2 個 commit；另有未追蹤的 dry-run 報表 `data/reports/` | 補完後合進 main |
-| `claude/m9-add-shop`、`claude/m10-admin` | 和 main 相同 | 在這兩個分支上做 |
-| `claude/followups-after-m4m5`、`claude/m3-m5-prep-wip`、`claude/react-19.3.1`、`claude/m7-migration-0002`、`claude/sitemap-data`、`claude/shared-interfaces-and-fixes`、`claude/m12-theme-candidates`、`claude/m4-m5-pages`、`claude/m7-auth` | 都已合進 main | 可刪（沒刪，留給 Ivy 決定） |
+| `claude/m3-gov-import`（`tms-data`）、`claude/m9-add-shop`（`tms-addshop`）、`claude/m10-admin`（`tms-admin`） | 都已合進 main | 可刪（沒刪，留給 Ivy 決定） |
+| `claude/followups-after-m4m5`、`claude/m3-m5-prep-wip`、`claude/react-19.3.1`、`claude/m7-migration-0002`、`claude/sitemap-data`、`claude/shared-interfaces-and-fixes`、`claude/m12-theme-candidates`、`claude/m4-m5-pages`、`claude/m7-auth`、`claude/docs-overnight` | 都已合進 main | 可刪（沒刪） |
 | `review` | 審查視窗的紀錄，已合進 main | 不動 |
-| `m12-visual` | 落後 main 26 個 commit，多 1 個 WIP commit | 等 Ivy 選風格 |
+| `m12-visual` | 落後 main，多 1 個 WIP commit | 等 Ivy 選風格 |
 | dependabot 6 個遠端分支 | 大版本或已被取代 | 不合 |
 
 - `git stash` 有一筆 12/11 的舊備份（內容已合進 M1），沒刪。
@@ -41,17 +48,18 @@
 
 ## 卡在 Ivy 的事（細節在 `docs/spec/10-pending.md`）
 
-- Supabase 登入：db push、產生型別、正式匯入政府資料、真的登入測試
+- Supabase 登入：db push、產生型別、正式匯入政府資料、真的登入、新增店家、檢舉、後台測試
 - Vercel 登入：M6 部署
 - Cloudflare R2 授權與是否綁卡：M8 照片影片
 - GitHub workflow 權限：CI 設定檔還放在 `.github/pending/`
-- Google／LINE 登入設定
+- Google／LINE 登入設定；管理員 Google 帳號開兩步驟驗證
+- Turnstile 金鑰（沒設時正式環境的新增店家與匿名檢舉一律擋下）
 
 ## 已知問題
 
 - 主題 B 有三處顏色對比不到 4.5:1（`m12-visual` 分支的 10-pending 有數字），改版時一起修。
-- e2e 剛啟動開發伺服器時首頁 axe 偶爾失敗一次，重跑就過。
+- e2e 剛啟動開發伺服器時，首頁 Tab 或 axe 測試偶爾失敗一次，重跑就過。
 
 ## 下一步
 
-照 `docs/STATUS.md` 本表由上往下：M3 收尾 → M9 → M10 → M8（不含 R2 的部分）→ M11 → M13。每次合併前稽核並記到 `docs/review-log.md`。
+M8（不含 R2 的部分：評論表單、評論區、星等分區）→ M11 → M13。每次合併前稽核並記到 `docs/review-log.md`。
