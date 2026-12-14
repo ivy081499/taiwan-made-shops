@@ -10,7 +10,7 @@ test("店家頁：區塊、標章、政府資料出處、連結", async ({ page 
   await expect(page.getByText("MIT 微笑標章 第 SAMPLE-0001 號，有效至 2099-12-31")).toBeVisible();
   await expect(page.getByText(/經濟部產業發展署 臺灣製產品MIT微笑標章網站通過驗證產品資料/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "評論" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "寫評論" })).toHaveAttribute("href", "/shops/sample-towel/review");
+  await expect(page.locator("main").getByRole("link", { name: "寫評論" })).toHaveAttribute("href", "/reviews/new?shop=sample-towel");
   await expect(page.getByRole("link", { name: "檢舉或更正" })).toHaveAttribute("href", "/report?shop=sample-towel");
   await expect(page.getByRole("link", { name: /純棉浴巾/ })).toHaveAttribute("href", "/products/sample-towel-bath");
 

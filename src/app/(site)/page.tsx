@@ -11,6 +11,7 @@ import { absoluteUrl } from "@/components/sections/seo";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { COPY } from "@/lib/copy";
 import { getCategories, subCategories } from "@/lib/data/categories";
+import { getReviewCounts } from "@/lib/data/community-reviews";
 import { searchShops } from "@/lib/data/shops";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
@@ -33,6 +34,7 @@ export default async function HomePage() {
   const [{ shops }, categories] = await Promise.all([searchShops({ sort: "newest" }), getCategories()]);
   const names = new Map(categories.map((c) => [c.slug, c.name]));
   const latest = shops.slice(0, 6);
+  const reviewCounts = await getReviewCounts(latest.map((s) => s.id));
 
   // 區塊順序（版面 v1）：主視覺 → 類別捷徑 → 產地等級說明 → 最新上架 → 建議店家
   return (
@@ -51,7 +53,7 @@ export default async function HomePage() {
           </Link>
         </div>
         {latest.length ? (
-          <ShopGrid shops={latest} categoryNames={names} />
+          <ShopGrid shops={latest} categoryNames={names} reviewCounts={reviewCounts} />
         ) : (
           <EmptyState title="店家整理中，很快上線。" />
         )}

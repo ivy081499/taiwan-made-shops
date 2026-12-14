@@ -24,7 +24,6 @@ function Actions({ r }: { r: AdminReportRow }) {
     return (
       <>
         <ActionForm fn="moderate" label="先隱藏" hidden={{ ...t, action: "hide_review", reportStatus: "hidden_pending" }} />
-        <ActionForm fn="moderate" label="要求補證據" dueDays hidden={{ ...t, action: "request_evidence", reportStatus: "awaiting_evidence" }} />
         <ActionForm fn="moderate" label="下架" variant="danger" hidden={{ ...t, action: "remove_review", reportStatus: "removed" }} />
         <ActionForm fn="moderate" label="保留（恢復公開）" hidden={{ ...t, action: "unhide_review", reportStatus: "kept" }} />
         <ActionForm fn="resolve" label="駁回" hidden={{ ...base, status: "rejected" }} />
@@ -108,10 +107,10 @@ export default async function AdminReports({ searchParams }: Props) {
           <h3 className="font-semibold">說明</h3>
           <p className="whitespace-pre-wrap break-words text-sm">{r.details}</p>
         </section>
-        {r.reviews && (
+        {r.community_reviews && (
           <section className="flex flex-col gap-1">
-            <h3 className="font-semibold">被檢舉的評論（{r.reviews.status === "published" ? "公開中" : "已隱藏"}）</h3>
-            <p className="whitespace-pre-wrap break-words text-sm">{r.reviews.body}</p>
+            <h3 className="font-semibold">被檢舉的評論：{r.community_reviews.shop_name}（{r.community_reviews.status === "published" ? "公開中" : "已隱藏"}）</h3>
+            <p className="whitespace-pre-wrap break-words text-sm">{r.community_reviews.body}</p>
           </section>
         )}
         {detail.evidence.length > 0 && (

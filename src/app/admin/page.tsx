@@ -43,16 +43,6 @@ export default async function AdminHome() {
         </section>
       )}
 
-      {o.overdueEvidence > 0 && (
-        <p role="status" className="rounded-md border border-danger px-3 py-2 text-danger">
-          有 {o.overdueEvidence} 則評論補證據已過期，請到
-          <Link href="/admin/reviews?status=awaiting" className="underline">
-            評論
-          </Link>
-          手動下架或保留。
-        </p>
-      )}
-
       {o.bursts.length > 0 && (
         <section aria-labelledby="bursts" className="flex flex-col gap-2">
           <h2 id="bursts" className="text-lg font-semibold text-danger">評論暴增（1 小時內）</h2>

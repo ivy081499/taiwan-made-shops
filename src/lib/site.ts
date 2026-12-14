@@ -12,6 +12,4 @@ export const ADMIN_PAGE_SIZE = 50;
 // 同一家店 1 小時內新評論超過這個數，後台標「評論暴增」（不自動刪）
 export const REVIEW_BURST_PER_HOUR = 10;
 // 總覽「今天」的數字超過就標紅；網站剛上線先用小數字，有流量後再調
-export const ADMIN_SPIKE = { reviews: 100, reports: 20, uploads: 300, rateLimited: 50 } as const;
-// 「要求補證據」預設期限（天）
-export const EVIDENCE_DUE_DAYS = 7;
+export const ADMIN_SPIKE = { reviews: 100, reports: 20, rateLimited: 50 } as const;

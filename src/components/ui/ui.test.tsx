@@ -3,8 +3,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { Button } from "./Button";
 import { Input } from "./Input";
 import { OriginBadge } from "./OriginBadge";
-import { StarBreakdown } from "./StarBreakdown";
-import { StarRating } from "./StarRating";
 
 afterEach(cleanup);
 
@@ -36,16 +34,5 @@ describe("ui 元件", () => {
     for (const t of ["台灣製造", "台灣加工", "台灣品牌、國外製造", "非台灣製造"]) {
       expect(screen.getByText(t)).toBeTruthy();
     }
-  });
-
-  it("StarBreakdown 列出 5～1 星各幾則", () => {
-    render(<StarBreakdown counts={{ 5: 3, 4: 2, 3: 0, 2: 1, 1: 4 }} />);
-    expect(screen.getByRole("list", { name: "星等分布，共 10 則" })).toBeTruthy();
-    expect(screen.getAllByRole("listitem")).toHaveLength(5);
-  });
-
-  it("StarRating 有文字版", () => {
-    render(<StarRating label="品質" value={4} />);
-    expect(screen.getByRole("img", { name: "品質 4 星，滿分 5 星" })).toBeTruthy();
   });
 });

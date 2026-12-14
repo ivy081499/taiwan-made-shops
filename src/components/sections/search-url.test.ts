@@ -84,7 +84,6 @@ describe("parseShopParam", () => {
 
 describe("stageSort", () => {
   it("階段 1 評價與距離改回預設", () => {
-    expect(stageSort("rating")).toBeUndefined();
     expect(stageSort("distance")).toBeUndefined();
     expect(stageSort("newest")).toBe("newest");
     expect(stageSort(undefined)).toBeUndefined();

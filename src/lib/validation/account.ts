@@ -40,7 +40,6 @@ export const nicknameFormSchema = z.object({ displayName: nicknameSchema });
 // 刪除帳號：對話框按「確定刪除」時才會帶這個值
 export const deleteAccountSchema = z.object({ confirm: z.literal("delete-my-account") });
 
-export const reviewIdSchema = z.object({ reviewId: z.uuid() });
 
 // FormData 轉成一般物件（同名欄位只取第一個；檔案略過）
 export function formToObject(form: FormData): Record<string, string> {

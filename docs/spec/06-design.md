@@ -29,7 +29,6 @@ Ivy 12/14 的決定：**專業、有質感，不要像機器人做的網站。**
 | `--color-success` | `#2e6b45` | 成功 |
 | `--color-warning` | `#85570f` | 警告 |
 | `--color-danger` | `#a3261c` | 錯誤、刪除 |
-| `--color-star` | `#b07a1e` | 星等 |
 | `--color-origin-made` | `#1c3a5e` | 台灣製造 |
 | `--color-origin-processed` | `#2c6664` | 台灣加工 |
 | `--color-origin-brand` | `#85570f` | 台灣品牌國外製造 |
@@ -40,7 +39,7 @@ Ivy 12/14 的決定：**專業、有質感，不要像機器人做的網站。**
 ### 主題層規則
 
 1. `src/app/globals.css` 用 Tailwind 4 的 `@theme` 接上 `themes/indigo.css`；改版時新增 `themes/xxx.css` 換掉 import。
-2. `src/components/ui/` 的共用元件（Button、Input、Textarea、Select、Checkbox、Card、Badge、OriginBadge、StarRating、StarBreakdown、Tabs、Dialog、Toast、EmptyState、Pagination、MediaUploader）只讀 tokens，**不得寫死色碼**。
+2. `src/components/ui/` 的共用元件（Button、Input、Textarea、Select、Checkbox、Card、Badge、OriginBadge、Tabs、Dialog、Toast、EmptyState、Pagination、MediaUploader）只讀 tokens，**不得寫死色碼**。
 3. 頁面只組區塊、排版（flex、grid、間距），不設顏色、圓角、陰影。
 4. `npm run check:tokens` 擋 `src/app`、`src/components` 裡的 `#xxxxxx`、`rgb(`、`hsl(` 和 Tailwind 預設色票 class，也擋 `src/components/sections/` import `@/lib/supabase`。
 5. `/dev/ui`（只在開發環境）列出所有元件與狀態。

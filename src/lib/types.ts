@@ -32,7 +32,6 @@ export type ConfirmedVia = "admin" | "claim" | "gov_data";
 // 搜尋排序；預設是可信度（DECISIONS 12/11）
 export const SORTS = {
   credibility: "可信度",
-  rating: "評價",
   distance: "距離",
   newest: "最新",
 } as const;
@@ -156,8 +155,13 @@ export type ProductFilters = {
   page?: number;
 };
 
+// 資料來源篩選（12/15）：gov＝政府匯入、user＝使用者留下
+export const DATA_SOURCE_FILTERS = { gov: "政府匯入", user: "使用者留下" } as const;
+export type DataSourceFilter = keyof typeof DATA_SOURCE_FILTERS;
+
 export type ShopFilters = {
   q?: string;
+  source?: DataSourceFilter;
   categories?: string[];
   county?: string;
   origins?: OriginLevel[];
@@ -185,15 +189,6 @@ export type MyProfile = {
 };
 
 // /me「我的評論」一列
-export type MyReview = {
-  id: string;
-  shop: { slug: string; name: string } | null;
-  quality_score: number;
-  status: ContentStatus;
-  status_reason: string | null;
-  evidence_due_at: string | null;
-  created_at: string;
-};
 
 // /me「我建議的店家」一列
 export type MySuggestedShop = {
@@ -203,5 +198,17 @@ export type MySuggestedShop = {
   status: ShopStatus;
   status_reason: string | null;
   confirmed_via: ConfirmedVia | null;
+  created_at: string;
+};
+
+// ── 免登入評論（0005 的 community_reviews；不含 ip_hash）──
+export type CommunityReview = {
+  id: string;
+  shop_id: string | null;
+  shop_name: string;
+  category: string;
+  reported_origin: "made_in_taiwan" | "processed_in_taiwan" | "taiwan_brand" | "not_taiwan" | "unsure";
+  body: string;
+  media_paths: string[];
   created_at: string;
 };

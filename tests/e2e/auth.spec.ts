@@ -55,10 +55,10 @@ test("/auth/callback 沒有 code 時回登入頁並顯示錯誤，不會導去�
   expect(url.searchParams.get("error")).toBe("1");
 });
 
-test("未登入開寫評論頁導去 /login，next 帶回原頁", async ({ page }) => {
+test("舊的寫評論網址轉到 /reviews/new，不用登入", async ({ page }) => {
   await page.goto("/shops/sample-towel/review");
-  await expect(page).toHaveURL(/\/login\?/);
-  expect(new URL(page.url()).searchParams.get("next")).toBe("/shops/sample-towel/review");
+  await expect(page).toHaveURL(/\/reviews\/new\?shop=sample-towel$/);
+  await expect(page.getByRole("heading", { level: 1, name: "寫評論" })).toBeVisible();
 });
 
 test("頁首沒登入時有「登入」；店家頁有認領連結", async ({ page }) => {

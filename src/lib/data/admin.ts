@@ -21,7 +21,7 @@ export type BurstShop = { shopId: string; name: string; slug: string; count: num
 // 同一家店 1 小時內新評論超過門檻（spec/07-security.md「洗評、惡意負評」）
 export async function getReviewBursts(sb: AuthClient): Promise<BurstShop[]> {
   const since = new Date(Date.now() - 3600_000).toISOString();
-  const { data } = await sb.from("reviews").select("shop_id, shops(name, slug)").gte("created_at", since).limit(2000);
+  const { data } = await sb.from("community_reviews").select("shop_id, shops(name, slug)").not("shop_id", "is", null).gte("created_at", since).limit(2000);
   const by = new Map<string, BurstShop>();
   for (const r of (data ?? []) as unknown as { shop_id: string; shops: { name: string; slug: string } | null }[]) {
     const cur = by.get(r.shop_id) ?? { shopId: r.shop_id, name: r.shops?.name ?? "", slug: r.shops?.slug ?? "", count: 0 };
@@ -35,27 +35,22 @@ export type Overview = {
   cards: { key: string; label: string; value: number; href: string; alert: boolean }[];
   today: { key: string; label: string; value: number; spike: boolean }[];
   autoHidden: { id: string; name: string; slug: string }[];
-  overdueEvidence: number;
   bursts: BurstShop[];
 };
 
 export async function getOverview(sb: AuthClient): Promise<Overview> {
   const today = startOfTaipeiDay();
   const in2days = new Date(Date.now() + 2 * 86400_000).toISOString();
-  const nowIso = new Date().toISOString();
   const head = { count: "exact" as const, head: true };
 
-  const [unconfirmed, autoHidden, openReports, dueSoon, awaiting, overdue, todayReviews, todayReports, todayUploads, limited, bursts, claims, materials] =
+  const [unconfirmed, autoHidden, openReports, dueSoon, todayReviews, todayReports, limited, bursts, claims, materials] =
     await Promise.all([
       sb.from("shops").select("id", head).eq("status", "published").is("confirmed_via", null),
       sb.from("shops").select("id, name, slug").eq("status", "hidden").eq("status_reason", AUTO_HIDE_REASON).limit(20),
       sb.from("reports").select("id", head).in("status", OPEN_REPORT),
       sb.from("reports").select("id", head).in("status", OPEN_REPORT).lte("due_at", in2days),
-      sb.from("reviews").select("id", head).eq("status", "hidden").not("evidence_due_at", "is", null),
-      sb.from("reviews").select("id", head).eq("status", "hidden").lt("evidence_due_at", nowIso),
-      sb.from("reviews").select("id", head).gte("created_at", today),
+      sb.from("community_reviews").select("id", head).gte("created_at", today),
       sb.from("reports").select("id", head).gte("created_at", today),
-      sb.from("media_uploads").select("key", head).gte("created_at", today),
       sb.from("rate_limit_hits").select("id", head).eq("blocked", true).gte("created_at", today),
       getReviewBursts(sb),
       sb.from("shop_claims").select("id", head).eq("status", "pending"),
@@ -68,7 +63,6 @@ export async function getOverview(sb: AuthClient): Promise<Overview> {
     { key: "autoHidden", label: "被自動隱藏的店家", value: hidden.length, href: "/admin/shops?tab=hidden", alert: hidden.length > 0 },
     { key: "openReports", label: "未結檢舉", value: n(openReports), href: "/admin/reports", alert: false },
     { key: "dueSoon", label: "2 天內到期的檢舉", value: n(dueSoon), href: "/admin/reports", alert: n(dueSoon) > 0 },
-    { key: "awaiting", label: "等補證據的評論", value: n(awaiting), href: "/admin/reviews?status=awaiting", alert: n(overdue) > 0 },
     { key: "claims", label: "待審認領", value: n(claims), href: "/admin/claims", alert: false },
     { key: "materials", label: "待確認的原料來源", value: n(materials), href: "/admin/materials", alert: false },
     { key: "bursts", label: "評論暴增的店家", value: bursts.length, href: "/admin/reviews", alert: bursts.length > 0 },
@@ -76,11 +70,10 @@ export async function getOverview(sb: AuthClient): Promise<Overview> {
   const today3 = [
     { key: "reviews", label: "今天評論數", value: n(todayReviews), limit: ADMIN_SPIKE.reviews },
     { key: "reports", label: "今天檢舉數", value: n(todayReports), limit: ADMIN_SPIKE.reports },
-    { key: "uploads", label: "今天上傳量", value: n(todayUploads), limit: ADMIN_SPIKE.uploads },
     { key: "limited", label: "今天被限速次數", value: n(limited), limit: ADMIN_SPIKE.rateLimited },
   ].map(({ limit, ...t }) => ({ ...t, spike: t.value > limit }));
 
-  return { cards, today: today3, autoHidden: hidden, overdueEvidence: n(overdue), bursts };
+  return { cards, today: today3, autoHidden: hidden, bursts };
 }
 
 const range = (page: number) => {
@@ -173,39 +166,31 @@ export async function getProductDetail(sb: AuthClient, id: string) {
   return data as (Record<string, unknown> & { name: string; status: string; shops: { name: string; slug: string } | null }) | null;
 }
 
-// ---- 評論 ----
-export type ReviewFilter = { status?: string; shop?: string; evidence?: string };
+// ---- 評論（12/15 起是 community_reviews，沒有帳號與星等）----
+export type ReviewFilter = { status?: string; shop?: string };
 export async function listReviews(sb: AuthClient, page: number, f: ReviewFilter) {
   let query = sb
-    .from("reviews")
-    .select("id, quality_score, reported_origin, body, status, status_reason, evidence_due_at, created_at, edited_at, shop_id, shops(name, slug), author:profiles!reviews_user_id_fkey(display_name)", { count: "exact" });
-  if (f.status === "awaiting") query = query.not("evidence_due_at", "is", null).eq("status", "hidden");
-  else if (f.status) query = query.eq("status", f.status);
+    .from("community_reviews")
+    .select("id, shop_id, shop_name, category, reported_origin, body, media_paths, status, status_reason, created_at, shops(name, slug)", { count: "exact" });
+  if (f.status) query = query.eq("status", f.status);
   if (f.shop) query = query.eq("shop_id", f.shop);
   const [from, to] = range(page);
   const { data, count, error } = await query.order("created_at", { ascending: false }).range(from, to);
   if (error) throw error;
-  let rows = (data ?? []) as unknown as AdminReviewRow[];
-  if (f.evidence) {
-    const { data: media } = await sb.from("review_media").select("review_id").in("review_id", rows.map((r) => r.id));
-    const withMedia = new Set(((media ?? []) as { review_id: string }[]).map((m) => m.review_id));
-    rows = rows.filter((r) => (f.evidence === "yes" ? withMedia.has(r.id) : !withMedia.has(r.id)));
-  }
-  return { rows, totalPages: pages(count) };
+  return { rows: (data ?? []) as unknown as AdminReviewRow[], totalPages: pages(count) };
 }
 export type AdminReviewRow = {
   id: string;
-  quality_score: number;
+  shop_id: string | null;
+  shop_name: string;
+  category: string;
   reported_origin: string;
   body: string;
+  media_paths: string[];
   status: string;
   status_reason: string | null;
-  evidence_due_at: string | null;
   created_at: string;
-  edited_at: string | null;
-  shop_id: string;
   shops: { name: string; slug: string } | null;
-  author: { display_name: string } | null;
 };
 
 // ---- 檢舉 ----
@@ -225,10 +210,10 @@ export type AdminReportRow = {
   evidence_paths: string[];
   resolution_note: string | null;
   shops: { name: string; slug: string } | null;
-  reviews: { body: string; status: string; shop_id: string } | null;
+  community_reviews: { body: string; status: string; shop_name: string } | null;
 };
 const REPORT_LIST =
-  "id, target_type, shop_id, review_id, reason, details, status, due_at, created_at, reporter_id, reporter_name, reporter_is_shop_owner, evidence_paths, resolution_note, shops(name, slug), reviews(body, status, shop_id)";
+  "id, target_type, shop_id, review_id, reason, details, status, due_at, created_at, reporter_id, reporter_name, reporter_is_shop_owner, evidence_paths, resolution_note, shops(name, slug), community_reviews(body, status, shop_name)";
 
 export async function listReports(sb: AuthClient, page: number, scope: "open" | "closed") {
   let query = sb.from("reports").select(REPORT_LIST, { count: "exact" });
@@ -281,19 +266,12 @@ export async function listUsers(sb: AuthClient, page: number, q = "") {
   if (error) throw error;
   const users = (data ?? []) as { id: string; display_name: string; role: string; is_banned: boolean; created_at: string }[];
   const ids = users.map((u) => u.id);
-  const [reviews, reported] = ids.length
-    ? await Promise.all([
-        sb.from("reviews").select("user_id").in("user_id", ids),
-        sb.from("reports").select("reviews!inner(user_id)").in("reviews.user_id", ids),
-      ])
-    : [{ data: [] }, { data: [] }];
-  const rc = new Map<string, number>();
-  for (const r of (reviews.data ?? []) as { user_id: string }[]) rc.set(r.user_id, (rc.get(r.user_id) ?? 0) + 1);
-  const pc = new Map<string, number>();
-  for (const r of (reported.data ?? []) as unknown as { reviews: { user_id: string } }[])
-    pc.set(r.reviews.user_id, (pc.get(r.reviews.user_id) ?? 0) + 1);
+  // 建議的店家數（評論 12/15 起不綁帳號）
+  const { data: made } = ids.length ? await sb.from("shops").select("created_by").in("created_by", ids) : { data: [] };
+  const sc = new Map<string, number>();
+  for (const r of (made ?? []) as { created_by: string }[]) sc.set(r.created_by, (sc.get(r.created_by) ?? 0) + 1);
   return {
-    rows: users.map((u) => ({ ...u, reviewCount: rc.get(u.id) ?? 0, reportedCount: pc.get(u.id) ?? 0 })),
+    rows: users.map((u) => ({ ...u, shopCount: sc.get(u.id) ?? 0 })),
     totalPages: pages(count),
   };
 }

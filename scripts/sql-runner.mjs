@@ -101,11 +101,11 @@ export async function runFile(db, relPath, { stopOnError = false } = {}) {
   return { errors, rows };
 }
 
-// 建好到指定階段的資料庫：stage=1 只跑 0001，4 跑完四個
-export async function buildDb(stage = 4) {
+// 建好到指定階段的資料庫：stage=1 只跑 0001，5 跑完五個
+export async function buildDb(stage = 5) {
   const db = await createDb();
   await runFile(db, "tests/supabase-shim.sql", { stopOnError: true });
-  const files = ["0001_stage1_shops.sql", "0002_stage2_community.sql", "0003_stage3_claims.sql", "0004_material_sources.sql"];
+  const files = ["0001_stage1_shops.sql", "0002_stage2_community.sql", "0003_stage3_claims.sql", "0004_material_sources.sql", "0005_open_reviews.sql"];
   for (const f of files.slice(0, stage)) await runFile(db, f, { stopOnError: true });
   return db;
 }

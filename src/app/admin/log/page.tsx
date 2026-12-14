@@ -11,7 +11,7 @@ type Props = { searchParams: Promise<Record<string, string | undefined>> };
 const ACTION_LABELS: Record<string, string> = {
   approve_shop: "上架店家", reject_shop: "下架店家", hide_shop: "隱藏店家", unhide_shop: "恢復店家", edit_shop: "編輯店家",
   confirm_shop: "確認店家", unconfirm_shop: "取消確認", auto_hide_shop: "自動隱藏店家",
-  hide_review: "隱藏評論", unhide_review: "恢復評論", remove_review: "下架評論", request_evidence: "要求補證據",
+  hide_review: "隱藏評論", unhide_review: "恢復評論", remove_review: "下架評論", request_evidence: "要求補證據（舊）",
   hide_reply: "隱藏回覆", remove_reply: "下架回覆", ban_user: "停權", unban_user: "解除停權",
   hide_product: "隱藏商品", unhide_product: "恢復商品", edit_product: "編輯商品", confirm_link: "確認連結", remove_link: "刪除連結",
   reveal_email: "顯示檢舉人信箱", resolve_report: "改檢舉狀態", approve_claim: "通過認領", reject_claim: "退回認領",

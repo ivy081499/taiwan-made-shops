@@ -25,7 +25,7 @@ src/
   app/
     (site)/            公開頁面：首頁、搜尋、店家頁、關於、條款、隱私
     (auth)/            登入、onboarding、登入 callback（階段 2）
-    me/                我的評論、我新增的店家（階段 2）
+    me/                我新增的店家（階段 2）
     admin/             管理後台（階段 2）
     dashboard/         店家後台（階段 3）
     api/               route handlers（需要時才加；登入走 Supabase，檢舉走 server action）

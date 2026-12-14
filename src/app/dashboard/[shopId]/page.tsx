@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { REPORTED_ORIGINS, type ReportedOrigin } from "@/lib/validation/community-review";
 import { notFound, redirect } from "next/navigation";
 import { buttonClass } from "@/components/ui/Button";
-import { StarRating } from "@/components/ui/StarRating";
 import { loginPath } from "@/lib/auth/routes";
 import { getSessionUser } from "@/lib/auth/server";
 import { getCategories, subCategories } from "@/lib/data/categories";
@@ -28,7 +28,7 @@ export default async function ShopDashboard({ params }: Props) {
     sb.from("shops").select("*").eq("id", shopId).single(),
     sb.from("shop_links").select("id, kind, url, source").eq("shop_id", shopId).order("created_at"),
     sb.from("products").select("id, name, category, origin_level, brand, model, description, product_url, price_twd, origin_note, status").eq("shop_id", shopId).order("created_at"),
-    sb.from("reviews").select("id, quality_score, body, created_at").eq("shop_id", shopId).eq("status", "published").order("created_at", { ascending: false }).limit(100),
+    sb.from("community_reviews").select("id, reported_origin, body, created_at").eq("shop_id", shopId).eq("status", "published").order("created_at", { ascending: false }).limit(100),
     sb.from("shop_replies").select("id, review_id, body").eq("shop_id", shopId),
     getCategories(),
     getDashboardMaterials(sb, shopId),
@@ -36,7 +36,7 @@ export default async function ShopDashboard({ params }: Props) {
   const shop = shopRes.data as Record<string, string | null> & { id: string; slug: string; name: string };
   if (!shop) notFound();
   const replies = new Map(((repliesRes.data ?? []) as { id: string; review_id: string; body: string }[]).map((r) => [r.review_id, r]));
-  const reviews = (reviewsRes.data ?? []) as { id: string; quality_score: number; body: string; created_at: string }[];
+  const reviews = (reviewsRes.data ?? []) as { id: string; reported_origin: ReportedOrigin; body: string; created_at: string }[];
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
@@ -70,7 +70,7 @@ export default async function ShopDashboard({ params }: Props) {
         <ul className="flex flex-col gap-4">
           {reviews.map((r) => (
             <li key={r.id} className="flex flex-col gap-2 rounded-md border border-border p-3">
-              <StarRating label={`${r.quality_score} 星`} value={r.quality_score} />
+              <p className="text-sm text-text-muted">回報買到的是：{REPORTED_ORIGINS[r.reported_origin]}</p>
               <p className="whitespace-pre-wrap break-words">{r.body}</p>
               <ReplyForm shopId={shopId} reviewId={r.id} reply={replies.get(r.id) ?? null} />
               <Link href={`/report?review=${r.id}`} className="inline-flex min-h-11 items-center text-sm underline">檢舉這則評論</Link>

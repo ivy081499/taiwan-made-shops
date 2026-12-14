@@ -2,24 +2,21 @@
 
 import { startTransition, useActionState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { moderateAction, resolveReportAction, reviewClaimAction, revokeClaimAction, type AdminState } from "@/lib/actions/admin";
 import { COPY_ADMIN } from "@/lib/copy-admin";
-import { EVIDENCE_DUE_DAYS } from "@/lib/site";
 
 type Props = {
   fn: keyof typeof FNS;
   label: string;
   hidden: Record<string, string>;
   variant?: "primary" | "secondary" | "danger";
-  dueDays?: boolean;
 };
 
 const FNS = { moderate: moderateAction, resolve: resolveReportAction, claim: reviewClaimAction, revoke: revokeClaimAction };
 
 // 一個動作按鈕：點開後填說明再送出（每一步都要填說明，spec/05-auth-admin.md）
-export function ActionForm({ fn, label, hidden, variant = "secondary", dueDays }: Props) {
+export function ActionForm({ fn, label, hidden, variant = "secondary" }: Props) {
   const [state, action, pending] = useActionState<AdminState, FormData>(
     FNS[fn],
     {},
@@ -50,18 +47,6 @@ export function ActionForm({ fn, label, hidden, variant = "secondary", dueDays }
             </p>
           )}
           <Textarea id={`note-${id}`} name="note" label={COPY_ADMIN.noteLabel} rows={2} maxLength={500} required error={state.errors?.note} />
-          {dueDays && (
-            <Input
-              id={`due-${id}`}
-              name="dueDays"
-              label="補證據期限（天）"
-              type="number"
-              min={1}
-              max={30}
-              defaultValue={EVIDENCE_DUE_DAYS}
-              error={state.errors?.dueDays}
-            />
-          )}
           <div>
             <Button type="submit" variant={variant} size="sm" disabled={pending}>
               {label}

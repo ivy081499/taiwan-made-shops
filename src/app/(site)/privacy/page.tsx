@@ -16,11 +16,11 @@ export default function PrivacyPage() {
     <Article title={COPY.legal.privacyTitle} meta={VERSION} notice={COPY.legal.draftNotice}>
       <section>
         <h2>一、我們收集什麼</h2>
-        <p>目前瀏覽{SITE_NAME}不需要登入，我們不收集可以辨識你的個人資料。開放登入後，只會收集：</p>
+        <p>瀏覽{SITE_NAME}和寫評論都不需要登入。寫評論時，評論內容、照片、影片會公開；另外會存一份無法還原的網路位址雜湊，只用來防止灌水。登入後，只會收集：</p>
         <ul>
           <li>登入帳號（Google 或 LINE 提供的帳號識別碼與 Email）。</li>
           <li>你設定的暱稱。</li>
-          <li>你發表的評論、照片、影片與建議的店家。</li>
+          <li>你建議的店家。</li>
         </ul>
         <p>我們不收集真實姓名、電話、生日，也不收身分證件影像。</p>
       </section>
@@ -29,12 +29,12 @@ export default function PrivacyPage() {
         <ul>
           <li>公開頁面只顯示暱稱，Email 永遠不公開。</li>
           <li>Email 只用來處理檢舉、帳號相關通知。</li>
-          <li>上傳的照片會移除拍攝位置資訊。</li>
+          <li>評論照片不會自動移除拍攝位置資訊，上傳前請自己確認。</li>
         </ul>
       </section>
       <section>
         <h2>三、保存與刪除</h2>
-        <p>你可以隨時在「我的」頁面下載自己的資料或刪除帳號。保存期間與刪除後評論的處理方式，會在律師審閱後補上。</p>
+        <p>你可以隨時在「我的」頁面下載自己的資料或刪除帳號。評論沒有綁帳號，要刪除請用「檢舉與更正」。保存期間會在律師審閱後補上。</p>
       </section>
       <section>
         <h2>四、Cookie</h2>

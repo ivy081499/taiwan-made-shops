@@ -10,10 +10,9 @@ import { signOut } from "@/lib/actions/auth";
 import { loginPath, onboardingPath } from "@/lib/auth/routes";
 import { getSessionUser } from "@/lib/auth/server";
 import { COPY_ACCOUNT } from "@/lib/copy-account";
-import { getMyProfile, getMyReviews, getMySuggestedShops } from "@/lib/data/me";
-import type { MyReview, MySuggestedShop } from "@/lib/types";
+import { getMyProfile, getMySuggestedShops } from "@/lib/data/me";
+import type { MySuggestedShop } from "@/lib/types";
 import { DeleteAccountButton } from "./DeleteAccountButton";
-import { DeleteReviewButton } from "./DeleteReviewButton";
 import { NicknameEditor } from "./NicknameEditor";
 
 export const metadata: Metadata = { title: COPY_ACCOUNT.me.title, robots: { index: false } };
@@ -21,53 +20,6 @@ export const metadata: Metadata = { title: COPY_ACCOUNT.me.title, robots: { inde
 export const dynamic = "force-dynamic";
 
 const C = COPY_ACCOUNT.me;
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("zh-TW", { timeZone: "Asia/Taipei" });
-}
-
-function ReviewList({ reviews }: { reviews: MyReview[] }) {
-  if (reviews.length === 0) {
-    return <EmptyState title={C.reviewsEmpty} actions={<ButtonLink href="/search">{C.findShops}</ButtonLink>} />;
-  }
-  return (
-    <ul className="flex flex-col gap-3">
-      {reviews.map((r) => (
-        <li key={r.id}>
-          <Card className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {r.shop ? (
-                <Link href={`/shops/${r.shop.slug}`} className="font-medium underline">
-                  {r.shop.name}
-                </Link>
-              ) : (
-                <span className="font-medium">—</span>
-              )}
-              <span className="text-sm text-text-muted">{C.stars(r.quality_score)}</span>
-              <span className="text-sm text-text-muted">{formatDate(r.created_at)}</span>
-              <Badge tone={r.status === "published" ? "success" : "warning"}>{C.reviewStatus[r.status]}</Badge>
-            </div>
-            {r.status !== "published" && r.status_reason && (
-              <p className="text-sm text-text">
-                {C.hiddenReason}
-                {r.status_reason}
-              </p>
-            )}
-            {r.evidence_due_at && <p className="text-sm text-warning">{C.evidenceDue(formatDate(r.evidence_due_at))}</p>}
-            <div className="flex gap-2">
-              {r.shop && r.status !== "removed" && (
-                <ButtonLink href={`/shops/${r.shop.slug}/review`} variant="secondary" size="sm">
-                  {C.edit}
-                </ButtonLink>
-              )}
-              <DeleteReviewButton reviewId={r.id} />
-            </div>
-          </Card>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 function ShopList({ shops }: { shops: MySuggestedShop[] }) {
   if (shops.length === 0) {
@@ -144,11 +96,10 @@ export default async function MePage() {
   const profile = await getMyProfile(supabase, user.id);
   if (!profile?.onboarded_at) redirect(onboardingPath("/me"));
 
-  let reviews: MyReview[] = [];
   let shops: MySuggestedShop[] = [];
   let loadFailed = false;
   try {
-    [reviews, shops] = await Promise.all([getMyReviews(supabase, user.id), getMySuggestedShops(supabase, user.id)]);
+    shops = await getMySuggestedShops(supabase, user.id);
   } catch {
     loadFailed = true;
   }
@@ -166,7 +117,6 @@ export default async function MePage() {
       <Tabs
         label={C.tabsLabel}
         tabs={[
-          { id: "reviews", label: C.tabReviews, content: loadFailed ? failed : <ReviewList reviews={reviews} /> },
           { id: "shops", label: C.tabShops, content: loadFailed ? failed : <ShopList shops={shops} /> },
           { id: "account", label: C.tabAccount, content: <AccountPanel provider={user.app_metadata?.provider} /> },
         ]}
