@@ -6,7 +6,7 @@
 相關規格：`spec/05-auth-admin.md` 的管理後台、檢舉與下架流程；`spec/07-security.md`。
 
 ```text
-1. 店家、商品、評論、回覆旁的檢舉；登入者直接寫，未登入走 /api/report（Turnstile、每 IP 每小時 5 次）；due_at 7 個工作天。
+1. 店家、商品、評論、回覆旁的檢舉；登入者直接寫，未登入由 server action 以 service role 寫入（Turnstile、每 IP 每小時 5 次，次數記在 rate_limit_hits）；due_at 7 個工作天。
 2. /admin 全部頁面（照表），所有狀態變更只呼叫 moderate()、resolve_report()，每一步要填說明。
 3. 確認店家用 moderate('confirm_shop')；自動隱藏的店家在總覽列出。
 4. 總覽的異常數字（今天評論、檢舉、上傳、限速次數）。

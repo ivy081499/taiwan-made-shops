@@ -500,7 +500,7 @@ create policy "本人替自己的評論加照片影片" on public.review_media
 create policy "本人或管理員刪除照片影片" on public.review_media
   for delete using (user_id = auth.uid() or public.is_admin());
 
--- 已登入者可直接檢舉；未登入者走 /api/report（伺服器驗 Turnstile 後用 service role 寫入）
+-- 已登入者可直接檢舉；未登入者由檢舉表單的 server action 驗 Turnstile 與 IP 限速後用 service role 寫入
 create policy "會員檢舉" on public.reports
   for insert to authenticated with check (reporter_id = auth.uid() and status = 'open');
 create policy "本人或管理員讀取檢舉" on public.reports

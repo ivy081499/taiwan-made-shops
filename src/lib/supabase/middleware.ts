@@ -13,12 +13,22 @@ function redirectToLogin(request: NextRequest, from?: NextResponse) {
   return res;
 }
 
+// /admin 不是管理員一律 404（改寫到不存在的網址），不透露後台存在
+function notFoundResponse(request: NextRequest) {
+  const res = NextResponse.rewrite(new URL("/404-not-found", request.url));
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
+const isAdminPath = (p: string) => p === "/admin" || p.startsWith("/admin/");
+
 // 每個請求更新 Supabase 登入 cookie（照 @supabase/ssr 官方寫法），cookie 用 HttpOnly、Secure、SameSite=Lax
 export async function updateSession(request: NextRequest) {
   const needsLogin = isProtectedPath(request.nextUrl.pathname);
   let response = NextResponse.next({ request });
   // 沒設定 Supabase 時沒有人能登入
   if (!hasSupabase) return needsLogin ? redirectToLogin(request) : response;
+  const adminPath = isAdminPath(request.nextUrl.pathname);
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookieOptions: AUTH_COOKIE_OPTIONS,
@@ -41,6 +51,10 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (needsLogin && !user) return redirectToLogin(request, response);
+  if ((needsLogin || adminPath) && !user) return redirectToLogin(request, response);
+  if (adminPath) {
+    const { data: isAdmin } = await supabase.rpc("is_admin");
+    if (isAdmin !== true) return notFoundResponse(request);
+  }
   return response;
 }

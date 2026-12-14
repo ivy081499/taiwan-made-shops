@@ -21,3 +21,4 @@ seed-shops.csv
 【未決
 台灣製造店家網站
 全台灣製造
+/api/report
