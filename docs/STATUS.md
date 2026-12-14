@@ -6,16 +6,16 @@
 
 ## 一句話
 
-階段 1 全部頁面、免登入評論、搜尋資料來源篩選、M7 登入、M9 路人新增店家、M10 檢舉與管理後台、M11 認領、M12 視覺、M13 原料來源都在 main；所有雲端步驟（Supabase、Vercel、R2、CI 權限）都卡在 Ivy 登入，網站目前只用範例資料跑，寫入資料庫的功能（送出評論、新增店家、檢舉、後台）只測到表單與規則，還沒真的寫進雲端資料庫。
+階段 1 全部頁面、免登入評論、搜尋資料來源篩選、M7 登入、M9 路人新增店家、M10 檢舉與管理後台、M11 認領、M12 視覺、M13 原料來源都在 main；12/15 已上線：Supabase 免費專案 `zhichi-taihuo`（東京，ref `pjauwxpqfurlxhkcflqc`）跑完 0001～0006，政府資料全部匯入（製造商 2,431、商品 245,946、標章 248,387，資料庫 229MB）；Vercel Hobby 部署在 https://zhichi-taihuo.vercel.app 。還沒設：Turnstile（正式環境匿名送出一律擋下）、Google／LINE 登入、Supabase 登入網址、管理員 Email。
 
 ## 里程碑
 
 | 里程碑 | 狀態 | 在哪 |
 | --- | --- | --- |
 | M0～M2 | 完成（本機）；雲端 db push 等 Supabase 登入 | main |
-| M3 政府資料匯入 | 腳本、dry-run 報表、出處文字完成；12/15 定案全部匯入、只存必要欄位（實測約 212MB，免費額度內），正式匯入等 Supabase 登入 | main（PR #18） |
+| M3 政府資料匯入 | 腳本、dry-run 報表、出處文字完成；12/15 定案全部匯入、只存必要欄位（實測約 212MB，免費額度內），12/15 已正式匯入（229MB） | main（PR #18、#27、#28） |
 | M4、M5 頁面 | 完成 | main（PR #15） |
-| M6 部署 | 未開始，等 Vercel 登入 | — |
+| M6 部署 | 12/15 用 Vercel CLI 部署到 zhichi-taihuo.vercel.app（Hobby）；環境變數放 Supabase 網址與金鑰、網站網址 | Vercel |
 | M7 登入 | 完成（本機與 e2e 冒煙）；真的登入等 Supabase＋Google／LINE 設定 | main（PR #16） |
 | M8 評論與照片影片 | 12/15 改成免登入：店名、商品種類、等級（含不確定）、文字、照片影片選填（先放 Supabase 私人桶）；沒有星等；0005 已放進 migrations，db push 等 Supabase | main（PR #22、#26） |
 | 搜尋資料來源 | 12/15 完成：可篩政府匯入／使用者留下，同一頁列使用者留下的評論 | main（PR #26） |
@@ -50,17 +50,18 @@
 
 ## 卡在 Ivy 的事（細節在 `docs/spec/10-pending.md`）
 
-- Supabase 登入：db push、產生型別、正式匯入政府資料、真的登入、新增店家、檢舉、後台測試
-- Vercel 登入：M6 部署
-- Cloudflare R2 授權與是否綁卡：M8 照片影片
+- 照片影片：以免費為主，先用 Supabase 私人桶，不開 R2（要綁卡）
 - GitHub workflow 權限：CI 設定檔還放在 `.github/pending/`
 - Google／LINE 登入設定；管理員 Google 帳號開兩步驟驗證
 - Turnstile 金鑰（沒設時正式環境的新增店家與匿名檢舉一律擋下）
 
 ## 已知問題
 
+- 商品搜尋：1 個字的冷門關鍵字約 1.5～2 秒（三字組索引用不上）；總數最多數到 1000，畫面顯示「1000 件以上」。細節見 0006 註解。
+- 匯入腳本最後的 `sync_shop_verification()` 經 API 會超過 8 秒上限；資料已寫入，改用 CLI 跑（錯誤訊息有指令）。
+
 - e2e 剛啟動開發伺服器時，首頁 Tab 或 axe 測試偶爾失敗一次，重跑就過。
 
 ## 下一步
 
-M8 的照片影片（等 R2）→ M6 部署（等 Vercel）。每次合併前稽核並記到 `docs/review-log.md`。
+Turnstile 金鑰（讓路人能送出評論與店家）→ Supabase 登入網址 → Google／LINE 登入。每次合併前稽核並記到 `docs/review-log.md`。
