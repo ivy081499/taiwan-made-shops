@@ -7,7 +7,16 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Select } from "@/components/ui/Select";
 import { cx } from "@/components/ui/cx";
 import { COPY } from "@/lib/copy";
-import { COUNTIES, ORIGIN_LEVELS, ORIGIN_VERIFICATIONS, SHOP_ROLES, type OriginLevel, type ShopRole } from "@/lib/types";
+import {
+  COUNTIES,
+  DATA_SOURCE_FILTERS,
+  ORIGIN_LEVELS,
+  ORIGIN_VERIFICATIONS,
+  SHOP_ROLES,
+  type DataSourceFilter,
+  type OriginLevel,
+  type ShopRole,
+} from "@/lib/types";
 import type { SearchType } from "@/lib/validation/search";
 
 export type SearchFiltersProps = {
@@ -20,6 +29,7 @@ export type SearchFiltersProps = {
     origins: OriginLevel[];
     minVerify?: "evidence" | "official" | "self_declared";
     roles: ShopRole[];
+    source?: DataSourceFilter;
   };
   activeCount: number;
   clearHref: string;
@@ -85,6 +95,15 @@ export function SearchFilters({ formId, type, categories, selected, activeCount,
         )}
       >
         <p className="text-sm text-text-muted">{COPY.search.filterHelp}</p>
+
+        {type === "shops" && (
+          <Group legend="資料來源">
+            <Radio form={formId} name="source" value="" checked={!selected.source} label="全部" />
+            {(Object.keys(DATA_SOURCE_FILTERS) as DataSourceFilter[]).map((s) => (
+              <Radio key={s} form={formId} name="source" value={s} checked={selected.source === s} label={DATA_SOURCE_FILTERS[s]} />
+            ))}
+          </Group>
+        )}
 
         <Group legend={COPY.search.categoryLabel}>
           <div className="grid grid-cols-2 gap-x-2 lg:grid-cols-1">

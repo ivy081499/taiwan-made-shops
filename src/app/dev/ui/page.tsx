@@ -10,9 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { OriginBadge } from "@/components/ui/OriginBadge";
 import { Pagination } from "@/components/ui/Pagination";
 import { Select } from "@/components/ui/Select";
-import { StarRating, StarRatingInput } from "@/components/ui/StarRating";
 import { Textarea } from "@/components/ui/Textarea";
-import { StarBreakdown } from "@/components/ui/StarBreakdown";
 import { DialogDemo, MediaUploaderDemo, TabsDemo, ToastDemo } from "./InteractiveDemos";
 
 export const metadata: Metadata = { title: "元件總覽", robots: { index: false } };
@@ -131,20 +129,6 @@ export default function DevUiPage() {
           <OriginBadge level="taiwan_brand" />
           <OriginBadge level="not_taiwan" />
         </div>
-      </Section>
-
-      <Section title="StarRating">
-        <StarRating label="品質" value={4} />
-        <StateGrid
-          render={(s, i) => (
-            <StarRatingInput name={`demo-star-${i}`} label="品質星等" defaultValue={3} disabled={s === "disabled"} />
-          )}
-        />
-      </Section>
-
-      <Section title="StarBreakdown">
-        <StarBreakdown className="max-w-sm" counts={{ 5: 12, 4: 6, 3: 2, 2: 1, 1: 3 }} />
-        <StarBreakdown className="max-w-sm" counts={{ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }} />
       </Section>
 
       <Section title="Card">

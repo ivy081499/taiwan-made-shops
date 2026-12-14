@@ -9,7 +9,7 @@
 把 docs/sql/0002 放進 supabase/migrations/，用 npx supabase db push 推上去。然後：
 1. 設定 Google 登入與 LINE：Google Cloud Console 與 LINE Developers 的 OAuth 用戶端要用 Ivy 的帳號建，給她確切網址和要填的回呼網址；她貼回 Client ID、Secret 後，Claude Code 用 Supabase Management API 或 CLI 寫進 Auth 設定；LINE 用 custom:line，先試 OIDC，不行改 OAuth2，Email 非必填。
 2. 做 /login、/auth/callback（next 只接受站內相對路徑）、/onboarding（暱稱、兩個不預設勾選的同意框，寫 terms_acceptances）。
-3. /me：改暱稱、我的評論、我建議的店家、刪除帳號、下載我的資料（JSON）。
+3. /me：改暱稱、我建議的店家、刪除帳號、下載我的資料（JSON）。
 4. 把 Ivy 設成管理員（spec/03-data.md 最後一段）。
 ```
 

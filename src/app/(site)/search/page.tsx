@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ActiveFilters } from "@/components/sections/ActiveFilters";
+import { CommunityReviewHits } from "@/components/sections/CommunityReviewHits";
 import { ProductGrid } from "@/components/sections/ProductCard";
 import { SearchBar } from "@/components/sections/SearchBar";
 import { SearchFilters } from "@/components/sections/SearchFilters";
@@ -21,6 +22,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { COPY } from "@/lib/copy";
 import { getCategories, subCategories } from "@/lib/data/categories";
+import { getReviewCounts, searchCommunityReviews, type CommunityHit } from "@/lib/data/community-reviews";
 import { searchProducts } from "@/lib/data/products";
 import { getPublishedShopsByIds, getShopBySlug, searchShops } from "@/lib/data/shops";
 import { DEFAULT_SORT } from "@/lib/site";
@@ -60,6 +62,9 @@ export default async function SearchPage({ searchParams }: Props) {
 
   let result: Result;
   let shopNames = new Map<string, string>();
+  // 店家模式、來源不是「政府匯入」時，同一頁也列使用者留下的評論（12/15）
+  let community: { hits: CommunityHit[]; total: number } = { hits: [], total: 0 };
+  let reviewCounts = new Map<string, number>();
   try {
     if (state.type === "products") {
       // 指定的店家不存在或沒上架 → 查不到任何商品（不退回全部商品）
@@ -71,8 +76,16 @@ export default async function SearchPage({ searchParams }: Props) {
       shopNames = new Map([...shops].map(([id, s]) => [id, s.name]));
       result = { ok: true, kind: "products", items: r.products, total: r.total, pageSize: r.pageSize };
     } else {
-      const r = await searchShops(state);
+      const [r, c] = await Promise.all([
+        searchShops(state),
+        // 縣市、可信度、角色是店家才有的條件；有選就不列評論。只在第 1 頁列
+        state.source === "gov" || state.page > 1 || state.county || state.minVerify || state.roles?.length
+          ? Promise.resolve(community)
+          : searchCommunityReviews({ q: state.q, categories: state.categories, origins: state.origins }),
+      ]);
       result = { ok: true, kind: "shops", items: r.shops, total: r.total, pageSize: r.pageSize };
+      community = c;
+      reviewCounts = await getReviewCounts(r.shops.map((s) => s.id));
     }
   } catch {
     result = { ok: false };
@@ -111,6 +124,7 @@ export default async function SearchPage({ searchParams }: Props) {
             origins: state.origins ?? [],
             minVerify: state.minVerify,
             roles: state.roles ?? [],
+            source: state.source,
           }}
           activeCount={chips.length}
           clearHref={clearHref}
@@ -128,7 +142,7 @@ export default async function SearchPage({ searchParams }: Props) {
                 <SortSelect formId={FORM_ID} value={state.sort ?? DEFAULT_SORT} options={sortOptions} />
               </div>
 
-              {result.items.length === 0 ? (
+              {result.items.length === 0 && community.total === 0 ? (
                 <EmptyState
                   title={result.kind === "products" ? "找不到符合的商品。" : COPY.search.emptyTitle}
                   description={COPY.search.emptyBody}
@@ -144,7 +158,10 @@ export default async function SearchPage({ searchParams }: Props) {
               ) : result.kind === "products" ? (
                 <ProductGrid products={result.items} shopNames={shopNames} />
               ) : (
-                <ShopGrid shops={result.items} categoryNames={catNames} />
+                <>
+                  {result.items.length > 0 && <ShopGrid shops={result.items} categoryNames={catNames} reviewCounts={reviewCounts} />}
+                  <CommunityReviewHits hits={community.hits} total={community.total} categoryNames={catNames} />
+                </>
               )}
 
               <Pagination

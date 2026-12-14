@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { adminOrNull } from "@/lib/auth/admin";
+import { REVIEW_MEDIA_BUCKET } from "@/lib/data/community-reviews";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getReporterEmail } from "@/lib/data/admin";
-import { EVIDENCE_DUE_DAYS } from "@/lib/site";
 import { COUNTIES } from "@/lib/types";
 import { fieldErrors } from "@/lib/validation/account";
 import { googleMapsUrlOk } from "@/lib/validation/links";
@@ -29,7 +30,6 @@ const MODERATE_ACTIONS = [
   "hide_review",
   "unhide_review",
   "remove_review",
-  "request_evidence",
   "confirm_link",
   "remove_link",
   "ban_user",
@@ -46,13 +46,21 @@ const moderateSchema = z.object({
   note,
   reportId: z.preprocess(blank, uuid.optional()),
   reportStatus: z.preprocess(blank, z.enum(Object.keys(REPORT_STATUSES) as [ReportStatus, ...ReportStatus[]]).optional()),
-  dueDays: z.preprocess(blank, z.coerce.number().int().min(1).max(30).optional()),
 });
 
 const get = (fd: FormData, k: string) => {
   const v = fd.get(k);
   return typeof v === "string" ? v : "";
 };
+
+async function removeReviewMedia(reviewId: string) {
+  const sb = createAdminClient();
+  const { data } = await sb.from("community_reviews").select("media_paths").eq("id", reviewId).maybeSingle();
+  const paths = (data as { media_paths: string[] } | null)?.media_paths ?? [];
+  if (!paths.length) return;
+  await sb.storage.from(REVIEW_MEDIA_BUCKET).remove(paths);
+  await sb.from("community_reviews").update({ media_paths: [] }).eq("id", reviewId);
+}
 
 function refresh() {
   revalidatePath("/admin", "layout");
@@ -67,26 +75,22 @@ export async function moderateAction(_prev: AdminState, fd: FormData): Promise<A
     note: get(fd, "note"),
     reportId: get(fd, "reportId"),
     reportStatus: get(fd, "reportStatus"),
-    dueDays: get(fd, "dueDays"),
   });
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
   const v = parsed.data;
   const admin = await adminOrNull();
   if (!admin) return FORBIDDEN;
 
-  const dueAt =
-    v.action === "request_evidence"
-      ? new Date(Date.now() + (v.dueDays ?? EVIDENCE_DUE_DAYS) * 86400_000).toISOString()
-      : null;
   const { error } = await admin.supabase.rpc("moderate", {
     p_action: v.action,
     p_target_id: v.targetId,
     p_note: v.note,
     p_report_id: v.reportId ?? null,
-    p_due_at: dueAt,
+    p_due_at: null,
   });
   if (error) return error.message.includes("target_not_found") ? { message: "找不到這筆資料，可能已經處理過" } : FAILED;
-  // TODO(M8)：remove_review 時一併刪 R2 上的照片影片（spec/05-auth-admin.md 狀態表）
+  // 移除評論時一併刪照片影片（spec/05-auth-admin.md 狀態表）；隱藏則保留以便復原
+  if (v.action === "remove_review") await removeReviewMedia(v.targetId);
 
   if (v.reportId && v.reportStatus) {
     const r = await admin.supabase.rpc("resolve_report", { p_report_id: v.reportId, p_status: v.reportStatus, p_note: v.note });

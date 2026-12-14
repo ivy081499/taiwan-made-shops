@@ -9,7 +9,7 @@ import { cx } from "./ui/cx";
 const MAX_CATEGORIES = 3;
 
 // 店家卡片（首頁和搜尋共用，spec/02-pages.md「店家卡片」）
-export function ShopCard({ shop, categoryNames }: { shop: Shop; categoryNames?: Map<string, string> }) {
+export function ShopCard({ shop, categoryNames, reviewCount = 0 }: { shop: Shop; categoryNames?: Map<string, string>; reviewCount?: number }) {
   const cats = shop.categories.slice(0, MAX_CATEGORIES);
   const more = shop.categories.length - cats.length;
   return (
@@ -37,7 +37,7 @@ export function ShopCard({ shop, categoryNames }: { shop: Shop; categoryNames?: 
         {[
           cats.map((c) => `#${categoryNames?.get(c) ?? c}`).join(" ") + (more > 0 ? ` +${more}` : ""),
           shop.is_online_only ? "網路商店" : shop.county,
-          "尚無評論",
+          reviewCount ? `${reviewCount} 則評論` : "尚無評論",
         ]
           .filter(Boolean)
           .join("．")}

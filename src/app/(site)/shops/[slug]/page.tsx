@@ -21,7 +21,7 @@ import { absoluteUrl, googleMapsHref, shopJsonLd, summarize } from "@/components
 import { COPY } from "@/lib/copy";
 import { getCategories } from "@/lib/data/categories";
 import { getProductsByShop } from "@/lib/data/products";
-import { getShopReviews, getShopStats } from "@/lib/data/reviews";
+import { getShopCommunityReviews, getShopReviewStats } from "@/lib/data/community-reviews";
 import { getCertificationsByShop, getPublicShopLinks, isCertValid } from "@/lib/data/shop-details";
 import { getShopBySlug } from "@/lib/data/shops";
 import { SITE_NAME } from "@/lib/site";
@@ -65,8 +65,8 @@ export default async function ShopPage({ params }: Props) {
     getCertificationsByShop(shop.id),
     getPublicShopLinks(shop.id),
     getProductsByShop(shop.id),
-    getShopReviews(shop.id),
-    getShopStats(shop.id),
+    getShopCommunityReviews(shop.id),
+    getShopReviewStats(shop.id),
     getPublicMaterials(shop.id),
   ]);
   const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
@@ -115,7 +115,7 @@ export default async function ShopPage({ params }: Props) {
             <ShopMaterials uses={materials.uses} supplies={materials.supplies} />
           </div>
           <div className="order-8">
-            <ReviewSection reviews={reviews} stats={stats} writeHref={`/shops/${shop.slug}/review`} showProduct />
+            <ReviewSection reviews={reviews} stats={stats} writeHref={`/reviews/new?shop=${shop.slug}`} categoryNames={categoryNames} />
           </div>
         </div>
 

@@ -44,3 +44,9 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 | 分支 claude/m11-claims | PR #23 | 通過（check:spec、check:tokens、lint、typecheck、test 249、build、e2e 104） | 稽核：驗證碼與抓貼文只由伺服器寫；抓網址限同網域、擋內網 IP、不跟轉址、8 秒、1MB；店家改不了可信度與確認狀態、刪不掉評論（資料庫測試）；撤銷認領留紀錄 |
 | 分支 claude/m13-materials | PR #24 | 通過（check:spec、check:tokens、lint、typecheck、test 252、build、e2e 104） | 稽核：只有認領店家能替自己的店新增；對方店家確認前路人看不到（資料庫測試）；確認只能由被標的店家做 |
 | 分支 claude/m12-visual-redesign | PR #25 | 通過（check:spec、check:tokens、lint、typecheck、test 252、build、e2e 104） | 稽核：顏色全走 tokens；小字對比都在 4.5:1 以上；手機與桌機截圖看過；明體改自帶字檔，避免打包抓 Google 字型失敗 |
+
+## 2026-12-15 第 5 輪（免登入評論、搜尋資料來源）
+
+| 對象 | commit | 結果 | 備註 |
+| --- | --- | --- | --- |
+| 分支 claude/open-reviews-search | PR #26 | 通過（check:spec、check:tokens、lint、typecheck、test 259、build、e2e 114） | 開工前一致性檢查：新需求和 12/11 的登入才能評、一帳號一店一評、必附證據、星等分區衝突，已照 Ivy 12/15 指示改 DECISIONS 與規格並清掉舊說法。稽核：前端不能寫評論也讀不到 IP 雜湊（資料庫測試）；每則過 Turnstile、同 IP 每小時 5 則；照片影片看檔頭判斷、合計 4MB；移除評論時刪檔；隱私權頁改成照片不去 EXIF 的實話 |

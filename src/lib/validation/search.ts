@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { COUNTIES, ORIGIN_LEVELS, ORIGIN_VERIFICATIONS, SHOP_ROLES, SORTS, type ShopFilters } from "@/lib/types";
+import { COUNTIES, DATA_SOURCE_FILTERS, ORIGIN_LEVELS, ORIGIN_VERIFICATIONS, SHOP_ROLES, SORTS, type ShopFilters } from "@/lib/types";
 
 // 搜尋網址參數 → 篩選條件（M4 驗收：亂塞參數不會 500）。
 // 一律不丟錯：不認得的值直接丟掉，不合格的單值當作沒填。
@@ -25,6 +25,7 @@ const schema = z.object({
   origins: enumList(ORIGIN_LEVELS),
   roles: enumList(SHOP_ROLES),
   minVerify: z.enum(keysOf(ORIGIN_VERIFICATIONS)).optional().catch(undefined),
+  source: z.enum(keysOf(DATA_SOURCE_FILTERS)).optional().catch(undefined),
   sort: z.enum(keysOf(SORTS)).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(1000).catch(1),
 });
@@ -32,7 +33,7 @@ const schema = z.object({
 export type SearchType = "shops" | "products";
 export type SearchParams = ShopFilters & { type: SearchType; page: number };
 
-// 網址參數名稱：q、type、category（可重複）、county、origin（可重複）、role（可重複）、verify、sort、page
+// 網址參數名稱：q、type、category（可重複）、county、origin（可重複）、role（可重複）、verify、source、sort、page
 export function parseSearchParams(raw: Raw): SearchParams {
   const r = schema.parse({
     type: first(raw.type),
@@ -42,6 +43,7 @@ export function parseSearchParams(raw: Raw): SearchParams {
     origins: list(raw.origin),
     roles: list(raw.role),
     minVerify: first(raw.verify),
+    source: first(raw.source),
     sort: first(raw.sort),
     page: first(raw.page) ?? 1,
   });
@@ -58,6 +60,7 @@ export function toSearchQuery(p: Partial<SearchParams>): string {
   p.origins?.forEach((o) => u.append("origin", o));
   p.roles?.forEach((r) => u.append("role", r));
   if (p.minVerify) u.set("verify", p.minVerify);
+  if (p.source) u.set("source", p.source);
   if (p.sort) u.set("sort", p.sort);
   if (p.page && p.page > 1) u.set("page", String(p.page));
   return u.toString();

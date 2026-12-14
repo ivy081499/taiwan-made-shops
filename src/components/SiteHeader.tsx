@@ -6,6 +6,7 @@ import { SITE_NAME } from "@/lib/site";
 // 「建議店家」階段 2 起連到 /shops/new（spec/02-pages.md 導覽列）
 const NAV = [
   { href: "/search", label: "找店家" },
+  { href: "/reviews/new", label: "寫評論" },
   { href: "/about", label: "關於" },
   { href: "/shops/new", label: "建議店家" },
 ] as const;

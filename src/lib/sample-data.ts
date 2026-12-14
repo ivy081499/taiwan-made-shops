@@ -1,4 +1,4 @@
-import type { Category, Certification, Product, Shop, ShopLink } from "./types";
+import type { Category, Certification, CommunityReview, Product, Shop, ShopLink } from "./types";
 
 // 範例資料：還沒接上 Supabase 前，畫面用這些顯示。店家都是虛構的，正式上線前會換成政府 MIT 資料。
 
@@ -57,7 +57,7 @@ export const SAMPLE_SHOPS: Shop[] = [
     county: "雲林縣",
     origin_levels: ["made_in_taiwan"],
     origin_verification: "official",
-    data_sources: ["manual"],
+    data_sources: ["gov_mit"],
     origin_note: "官網標示全程在台織造（範例）",
     confirmed_via: "gov_data",
     confirmed_at: "2026-12-11T00:00:00Z",
@@ -73,7 +73,7 @@ export const SAMPLE_SHOPS: Shop[] = [
     county: "臺中市",
     origin_levels: ["processed_in_taiwan"],
     origin_verification: "self_declared",
-    data_sources: ["manual"],
+    data_sources: ["user"],
     origin_note: "在台分裝，皂基進口（範例）",
   },
   {
@@ -162,5 +162,29 @@ export const SAMPLE_SHOP_LINKS: ShopLink[] = [
     url: "https://shopee.tw/example",
     label: "蝦皮賣場",
     source: "suggested",
+  },
+];
+
+// 免登入評論（0005 的 community_reviews）：一則掛在範例毛巾工坊，一則店名對不上站上的店
+export const SAMPLE_COMMUNITY_REVIEWS: CommunityReview[] = [
+  {
+    id: "00000000-0000-4000-8000-0000000000c1",
+    shop_id: "00000000-0000-4000-8000-000000000001",
+    shop_name: "範例毛巾工坊",
+    category: "towels",
+    reported_origin: "made_in_taiwan",
+    body: "吊牌寫台灣製造，用了半年沒掉毛（範例資料）。",
+    media_paths: [],
+    created_at: "2026-12-14T08:00:00.000Z",
+  },
+  {
+    id: "00000000-0000-4000-8000-0000000000c2",
+    shop_id: null,
+    shop_name: "範例雨傘行",
+    category: "umbrellas",
+    reported_origin: "unsure",
+    body: "店員說是台灣做的，但包裝上沒有寫產地（範例資料）。",
+    media_paths: [],
+    created_at: "2026-12-13T08:00:00.000Z",
   },
 ];

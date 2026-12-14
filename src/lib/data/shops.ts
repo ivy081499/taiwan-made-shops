@@ -26,6 +26,8 @@ export function filterSampleShops(shops: Shop[], f: ShopFilters): Shop[] {
     if (f.roles?.length && !s.roles.some((r) => f.roles!.includes(r))) return false;
     if (f.origins?.length && !s.origin_levels.some((o) => f.origins!.includes(o))) return false;
     if (f.minVerify && verifyRank(s.origin_verification) < verifyRank(f.minVerify)) return false;
+    if (f.source === "gov" && !s.data_sources.includes("gov_mit")) return false;
+    if (f.source === "user" && !s.data_sources.includes("user")) return false;
     return true;
   });
   const sort = f.sort ?? DEFAULT_SORT;
@@ -58,6 +60,7 @@ export async function searchShops(f: ShopFilters = {}): Promise<ShopPage> {
     p_limit: PAGE_SIZE,
     p_offset: offset,
     p_roles: f.roles?.length ? f.roles : null,
+    p_source: f.source ?? null,
   });
   if (error) throw error;
   const rows = (hits ?? []) as { shop_id: string; total_count: number }[];

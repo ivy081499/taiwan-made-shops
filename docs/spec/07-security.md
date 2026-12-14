@@ -23,15 +23,15 @@
 | 攻擊 | 防法 | 費用 |
 | --- | --- | --- |
 | 大量流量（DDoS） | Vercel 內建防護；Vercel Firewall 自訂規則（免費方案可用）擋異常 IP 與路徑 | NT$0 |
-| 機器人、灌水、垃圾訊息 | 註冊後第一次發文、寫評論、新增店家、匿名檢舉、上傳都要過 Cloudflare Turnstile；伺服器依 IP 限速（`hit_rate_limit()`，次數記在 `rate_limit_hits`，只存 IP 雜湊、2 天後清掉），資料庫依帳號限速（每天 10 則評論、5 家新店、10 個連結） | NT$0 |
+| 機器人、灌水、垃圾訊息 | 寫評論（每一則，不用登入）、註冊後第一次發文、新增店家、匿名檢舉都要過 Cloudflare Turnstile；伺服器依 IP 限速（`hit_rate_limit()`，次數記在 `rate_limit_hits`，只存 IP 雜湊、2 天後清掉；寫評論同一 IP 每小時 5 則），資料庫依帳號限速（每天 5 家新店、10 個連結） | NT$0 |
 | SQL 注入 | 只用 supabase-js 與 RPC 的參數化查詢，程式裡不准用字串組 SQL；`search_shops` 已處理 `like` 跳脫 | NT$0 |
 | XSS、CSRF | CSP、純文字輸出、SameSite cookie、Server Action Origin 檢查 | NT$0 |
 | 帳號攻擊 | 只用 Google、LINE 登入，不存密碼；管理員開兩步驟驗證 | NT$0 |
-| 洗評、惡意負評 | 一帳號一店一評；新帳號建立 24 小時內不能評論（資料庫擋，`site_settings.new_account_review_hours`）；同一家店 1 小時內新評論超過 10 則，就在後台標「評論暴增」給管理員看（不自動刪）；任何人可檢舉 | NT$0 |
+| 洗評、惡意負評 | 評論不用登入，靠 Turnstile 加 IP 限速擋；評論只能由伺服器寫入（前端沒有寫入權限）；同一家店 1 小時內新評論超過 10 則，就在後台標「評論暴增」給管理員看（不自動刪）；任何人可檢舉 | NT$0 |
 | 釣魚連結 | 社群連結限 https 與官方網域；路人提供的官網類連結確認前不公開 | NT$0 |
 | 上傳濫用 | 只能用登入後拿到的 5 分鐘預簽網址上傳；每人每天照片 30 個、影片 5 支；伺服器檢查類型大小 | NT$0 |
 | 費用攻擊 | Vercel Hobby 與 Supabase Free 超量會停用，不會自動扣款；R2 超過免費額度才收費（每 GB 每月 US$0.015 ≈ NT$0.5），Ivy 要在 Cloudflare 開帳單提醒（例如超過 US$1 ≈ NT$32 就寄信） | NT$0 |
-| 異常偵測 | 後台總覽顯示：今天評論數、檢舉數、上傳量、被限速次數；突然暴增時標紅。Vercel 與 Supabase 內建的用量通知要開 | NT$0 |
+| 異常偵測 | 後台總覽顯示：今天評論數、檢舉數、被限速次數；突然暴增時標紅。Vercel 與 Supabase 內建的用量通知要開 | NT$0 |
 
 評論暴增的判斷寫在 server action（`src/lib/actions/`），門檻放 `src/lib/site.ts`。Turnstile 只能擋經過網站的請求，直接呼叫資料庫函式的人由資料庫的頻率限制與冷卻期擋。
 
@@ -39,7 +39,7 @@
 
 - 只收必要資料：登入帳號、暱稱。不收真實姓名、電話、生日，**不收身分證件影像**。
 - 公開頁面只顯示暱稱，Email 永遠不公開（用 `public_profiles` view）；後台要按「顯示聯絡信箱」才看得到，並記一筆處理紀錄（`reveal_email`）。
-- `/me` 提供「刪除帳號」與「下載我的資料」（JSON：個人資料、評論、新增的店家）。刪除帳號時評論先「一併隱藏」，律師確認條款後再調整。
+- `/me` 提供「刪除帳號」與「下載我的資料」（JSON：個人資料、新增的店家）。評論不綁帳號，不在下載與刪除範圍。
 - 隱私權頁寫清楚收集什麼、用途、保存多久、怎麼刪除，由 Ivy 依律師意見定稿（待定）。
 
 ### 備份
@@ -63,7 +63,7 @@ Supabase Free 沒有時間點還原。規格先寫好，由 Ivy 決定何時開�
 ### SEO
 
 - `<html lang="zh-Hant-TW">`；每頁用 `generateMetadata` 給標題、描述、canonical、Open Graph（店家頁用店家照片或預設圖）。
-- 店家頁輸出 JSON-LD `LocalBusiness`（名稱、地址、縣市、網站）；有評論後加 `AggregateRating`（全部評論的平均星等，寫清楚是本站使用者評分）。
+- 店家頁輸出 JSON-LD `LocalBusiness`（名稱、地址、縣市、網站）。評論沒有星等，不輸出 `AggregateRating`。
 - `app/sitemap.ts` 列出所有 published 店家；`app/robots.ts` 擋 `/admin`、`/me`、`/api`。
 - 店家網址用 slug（例如 `/shops/abc-towel`），改名時舊 slug 留著 301 轉址（階段 2 再做也可以）。
 - 隱藏或下架的頁面回 404，並從 sitemap 移除。
@@ -86,5 +86,4 @@ Supabase Free 沒有時間點還原。規格先寫好，由 Ivy 決定何時開�
 - 每個輸入框有 `<label>`；錯誤訊息用 `aria-describedby` 綁定欄位。
 - 全站可只用鍵盤操作；Dialog 會鎖焦點、Esc 可關。
 - 照片要求填替代文字（預設帶「某某店家的產品照」，使用者可改）。
-- 星等元件要有文字版（「4 星，滿分 5 星」）。
 - Playwright 測試裡加 `@axe-core/playwright`，主要頁面不能有 serious 以上的問題。

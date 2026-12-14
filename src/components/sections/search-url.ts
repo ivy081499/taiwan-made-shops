@@ -1,6 +1,6 @@
 import { toSearchQuery, type SearchParams } from "@/lib/validation/search";
 import { COPY } from "@/lib/copy";
-import { ORIGIN_LEVELS, ORIGIN_VERIFICATIONS, SHOP_ROLES, type SortKey } from "@/lib/types";
+import { DATA_SOURCE_FILTERS, ORIGIN_LEVELS, ORIGIN_VERIFICATIONS, SHOP_ROLES, type SortKey } from "@/lib/types";
 
 // 搜尋頁的網址組合（純函式，vitest 測）。解析一律用 parseSearchParams，這裡只負責「組回去」。
 // shop（只看某家店的商品）不在共用 parseSearchParams 裡，先在這裡補。
@@ -15,15 +15,15 @@ export function parseShopParam(v: string | string[] | undefined): string | undef
   return s && s.length <= 100 && SLUG.test(s) ? s : undefined;
 }
 
-// 階段 1 沒有評論、也還沒接位置：「評價」「距離」不開放，改回預設排序
+// 還沒接位置：「距離」不開放，改回預設排序
 export const STAGE1_SORTS: readonly SortKey[] = ["credibility", "newest"];
 export function stageSort(sort: SortKey | undefined): SortKey | undefined {
   return sort && STAGE1_SORTS.includes(sort) ? sort : undefined;
 }
 
-// 商品模式不用縣市、角色；店家模式不用 shop
+// 商品模式不用縣市、角色、資料來源；店家模式不用 shop
 function normalize(s: Partial<SearchState>): Partial<SearchState> {
-  if (s.type === "products") return { ...s, county: undefined, roles: undefined };
+  if (s.type === "products") return { ...s, county: undefined, roles: undefined, source: undefined };
   return { ...s, shop: undefined };
 }
 
@@ -58,6 +58,7 @@ export function activeChips(
 ): FilterChip[] {
   const n = normalize(s);
   const out: FilterChip[] = [];
+  if (n.source) out.push({ key: "source", label: DATA_SOURCE_FILTERS[n.source], href: changeHref(n, { source: undefined }) });
   for (const c of n.categories ?? [])
     out.push({
       key: `category:${c}`,

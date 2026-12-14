@@ -36,7 +36,7 @@ test("搜尋流程：輸入關鍵字後網址帶參數", async ({ page }) => {
   await page.getByLabel("關鍵字").fill("毛巾");
   await page.getByRole("button", { name: "搜尋" }).click();
   await expect(page).toHaveURL(/\/search\?q=%E6%AF%9B%E5%B7%BE/);
-  await expect(page.getByRole("link", { name: /範例毛巾工坊/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^範例毛巾工坊 台灣製造/ })).toBeVisible();
 });
 
 test("不存在的店家回 404", async ({ page }) => {

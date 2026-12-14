@@ -13,7 +13,6 @@ import {
   formToObject,
   nicknameFormSchema,
   onboardingSchema,
-  reviewIdSchema,
 } from "@/lib/validation/account";
 
 // 帳號相關的寫入（M7）。每個 action 開頭都重新確認登入的是誰，不信任表單帶來的 user id。
@@ -80,30 +79,10 @@ export async function updateNickname(_prev: AccountFormState, formData: FormData
   return { ok: true };
 }
 
-// 刪除自己的一則評論（RLS 也只允許本人或管理員刪）
-// TODO(M8)：評論的照片影片在 R2，刪評論時要一起刪檔（spec/04-media.md），等 R2 介面做好再補。
-export async function deleteMyReview(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
-  const parsed = reviewIdSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return { message: E.invalid };
-
-  const session = await getSessionUser();
-  if (!session) return { message: E.notSignedIn };
-
-  const { error, count } = await session.supabase
-    .from("reviews")
-    .delete({ count: "exact" })
-    .eq("id", parsed.data.reviewId)
-    .eq("user_id", session.user.id);
-  if (error || !count) return { message: E.deleteFailed };
-
-  revalidatePath("/me");
-  return { ok: true };
-}
-
 /**
- * 刪除帳號（spec/07-security.md「個資」、spec/10-pending.md：評論先一併隱藏，律師確認後再調整）。
- * 1. 用登入 cookie 確認是本人；2. service role 把本人公開中的評論改成隱藏、暱稱改成「已刪除的會員」；
- * 3. Supabase Auth 軟刪除（Email 等登入資料會被清掉、帳號不能再登入；資料列保留，評論才不會被連帶刪除）；
+ * 刪除帳號（spec/07-security.md「個資」；評論 12/15 起不綁帳號，不受影響）。
+ * 1. 用登入 cookie 確認是本人；2. service role 把暱稱改成「已刪除的會員」；
+ * 3. Supabase Auth 軟刪除（Email 等登入資料會被清掉、帳號不能再登入；資料列保留，建議的店家才不會被連帶刪除）；
  * 4. 清掉這台裝置的登入 cookie，回首頁。
  */
 export async function deleteAccount(_prev: AccountFormState, formData: FormData): Promise<AccountFormState> {
@@ -116,13 +95,6 @@ export async function deleteAccount(_prev: AccountFormState, formData: FormData)
 
   const userId = session.user.id;
   const admin = createAdminClient();
-
-  const hide = await admin
-    .from("reviews")
-    .update({ status: "hidden", status_reason: "作者已刪除帳號" })
-    .eq("user_id", userId)
-    .eq("status", "published");
-  if (hide.error) return { message: E.deleteAccountUnavailable };
 
   const profile = await admin
     .from("profiles")

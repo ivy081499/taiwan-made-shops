@@ -37,7 +37,7 @@ export default async function AdminUsers({ searchParams }: Props) {
                 <Badge>{ROLE[u.role] ?? u.role}</Badge>
                 {u.is_banned && <Badge tone="danger">已停權</Badge>}
                 <span className="text-sm text-text-muted">
-                  評論 {u.reviewCount}・被檢舉 {u.reportedCount}・加入 {fmt(u.created_at)}
+                  建議店家 {u.shopCount}・加入 {fmt(u.created_at)}
                 </span>
               </div>
               {u.id !== userId && (

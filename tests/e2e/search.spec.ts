@@ -20,7 +20,7 @@ test("首頁有主視覺、類別捷徑、產地等級四卡、最新上架", as
 
 test("搜「毛巾」找得到；篩「製造商」只出現製造商", async ({ page }) => {
   await page.goto("/search?q=毛巾");
-  await expect(page.getByRole("link", { name: /範例毛巾工坊/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^範例毛巾工坊 台灣製造/ })).toBeVisible();
 
   await page.goto("/search?role=maker");
   const cards = page.locator("main ul li a[href^='/shops/']");
