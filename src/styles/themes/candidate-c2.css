@@ -1,0 +1,47 @@
+/*
+ * 風格候選 c2「台式復古」：只給 /dev/ui 比較用，不是正式主題。
+ * 米黃紙感底、朱紅主色、藍綠強調；標題用明體（電腦有裝才顯示，否則退回系統字），圓角小，像老店招牌。
+ * 只在 [data-theme="c2"] 底下覆寫 tokens；正式主題仍是 default.css（主題 B）。
+ * Ivy 選定後：把這些值搬成 themes/xxx.css 的 @theme，再換掉 globals.css 的 import。
+ */
+[data-theme="c2"] {
+  --color-bg: #f6efe1;
+  --color-surface: #fffaf1;
+  --color-surface-muted: #ece1cb;
+  --color-text: #2a1e18;
+  --color-text-muted: #6b5a4c;
+  --color-border: #dccfb6;
+  --color-primary: #a8392b;
+  --color-primary-strong: #8f2f23;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #2a7189;
+  --color-accent-strong: #1b5568;
+  --color-success: #3f6b3a;
+  --color-warning: #875a12;
+  --color-danger: #9e2f2f;
+  --color-star: #b8771c;
+  --color-origin-made: #3f6b3a;
+  --color-origin-processed: #1f5d73;
+  --color-origin-brand: #875a12;
+  --color-origin-not: #6b5f55;
+
+  /* 補充 token 要在這裡重算，才會用到上面的新值 */
+  --color-border-strong: color-mix(in srgb, var(--color-text-muted) 70%, var(--color-border));
+  --color-primary-hover: color-mix(in srgb, var(--color-primary-strong) 85%, var(--color-text));
+  --color-primary-surface: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  --color-danger-surface: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface));
+  --color-warning-surface: color-mix(in srgb, var(--color-warning) 7%, var(--color-surface));
+  --color-success-surface: color-mix(in srgb, var(--color-success) 7%, var(--color-surface));
+  --focus-ring-color: var(--color-primary);
+
+  --font-heading: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-card: none;
+  --shadow-popover: 0 8px 24px -4px color-mix(in srgb, var(--color-text) 18%, transparent);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}

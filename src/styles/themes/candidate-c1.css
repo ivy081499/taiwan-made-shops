@@ -1,0 +1,47 @@
+/*
+ * 風格候選 c1「清爽白瓷」：只給 /dev/ui 比較用，不是正式主題。
+ * 冷調白底、墨綠主色、陶紅強調；圓角收小、卡片加極淡陰影，像生活雜貨網店。
+ * 只在 [data-theme="c1"] 底下覆寫 tokens；正式主題仍是 default.css（主題 B）。
+ * Ivy 選定後：把這些值搬成 themes/xxx.css 的 @theme，再換掉 globals.css 的 import。
+ */
+[data-theme="c1"] {
+  --color-bg: #f5f6f4;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e6eae6;
+  --color-text: #1e2420;
+  --color-text-muted: #56605a;
+  --color-border: #dfe3df;
+  --color-primary: #2f6f5e;
+  --color-primary-strong: #275d4f;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #c25a3c;
+  --color-accent-strong: #a2452c;
+  --color-success: #2f6a45;
+  --color-warning: #80580f;
+  --color-danger: #b03a2e;
+  --color-star: #b7791f;
+  --color-origin-made: #2f6a45;
+  --color-origin-processed: #2c5f7c;
+  --color-origin-brand: #80580f;
+  --color-origin-not: #5f6660;
+
+  /* 補充 token 要在這裡重算，才會用到上面的新值 */
+  --color-border-strong: color-mix(in srgb, var(--color-text-muted) 70%, var(--color-border));
+  --color-primary-hover: color-mix(in srgb, var(--color-primary-strong) 85%, var(--color-text));
+  --color-primary-surface: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
+  --color-danger-surface: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface));
+  --color-warning-surface: color-mix(in srgb, var(--color-warning) 7%, var(--color-surface));
+  --color-success-surface: color-mix(in srgb, var(--color-success) 7%, var(--color-surface));
+  --focus-ring-color: var(--color-primary);
+
+  --font-heading: var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--color-text) 8%, transparent);
+  --shadow-popover: 0 8px 24px -4px color-mix(in srgb, var(--color-text) 18%, transparent);
+
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
