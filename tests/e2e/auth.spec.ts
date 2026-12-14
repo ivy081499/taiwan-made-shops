@@ -54,3 +54,9 @@ test("/auth/callback 沒有 code 時回登入頁並顯示錯誤，不會導去�
   expect(url.pathname).toBe("/login");
   expect(url.searchParams.get("error")).toBe("1");
 });
+
+test("未登入開寫評論頁導去 /login，next 帶回原頁", async ({ page }) => {
+  await page.goto("/shops/sample-towel/review");
+  await expect(page).toHaveURL(/\/login\?/);
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/shops/sample-towel/review");
+});

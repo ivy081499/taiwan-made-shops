@@ -4,7 +4,8 @@ import { cache } from "react";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
 import { JsonLd } from "@/components/sections/JsonLd";
 import { OriginInfoCard } from "@/components/sections/OriginInfoCard";
-import { ReportLink, ReviewsComing } from "@/components/sections/PageFooterNote";
+import { ReportLink } from "@/components/sections/PageFooterNote";
+import { ReviewSection } from "@/components/sections/ReviewSection";
 import { ProductGrid } from "@/components/sections/ProductCard";
 import { ShopProducts } from "@/components/sections/ProductSections";
 import { ShopActions } from "@/components/sections/ShopActions";
@@ -17,6 +18,7 @@ import { absoluteUrl, googleMapsHref, shopJsonLd, summarize } from "@/components
 import { COPY } from "@/lib/copy";
 import { getCategories } from "@/lib/data/categories";
 import { getProductsByShop } from "@/lib/data/products";
+import { getShopReviews, getShopStats } from "@/lib/data/reviews";
 import { getCertificationsByShop, getPublicShopLinks, isCertValid } from "@/lib/data/shop-details";
 import { getShopBySlug } from "@/lib/data/shops";
 import { SITE_NAME } from "@/lib/site";
@@ -55,11 +57,13 @@ export default async function ShopPage({ params }: Props) {
   const shop = await loadShop(slug);
   if (!shop) notFound();
 
-  const [categories, certs, links, products] = await Promise.all([
+  const [categories, certs, links, products, reviews, stats] = await Promise.all([
     getCategories(),
     getCertificationsByShop(shop.id),
     getPublicShopLinks(shop.id),
     getProductsByShop(shop.id),
+    getShopReviews(shop.id),
+    getShopStats(shop.id),
   ]);
   const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
   const pageUrl = absoluteUrl(`/shops/${shop.slug}`);
@@ -104,7 +108,7 @@ export default async function ShopPage({ params }: Props) {
             </div>
           )}
           <div className="order-8">
-            <ReviewsComing title={COPY.shop.reviewsComingTitle} body={COPY.shop.reviewsComingBody} />
+            <ReviewSection reviews={reviews} stats={stats} writeHref={`/shops/${shop.slug}/review`} showProduct />
           </div>
         </div>
 

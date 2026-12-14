@@ -4,7 +4,9 @@ import { cache } from "react";
 import { getPublishedShopsByIds } from "@/lib/data/shops";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
 import { OriginInfoCard } from "@/components/sections/OriginInfoCard";
-import { ReportLink, ReviewsComing } from "@/components/sections/PageFooterNote";
+import { ReportLink } from "@/components/sections/PageFooterNote";
+import { ReviewSection } from "@/components/sections/ReviewSection";
+import { getBadMaxStars, getProductReviews, statsFromReviews } from "@/lib/data/reviews";
 import { ProductHeader, ProductImage, ProductShopCard } from "@/components/sections/ProductSections";
 import { absoluteUrl, summarize } from "@/components/sections/seo";
 import { COPY } from "@/lib/copy";
@@ -69,7 +71,12 @@ export default async function ProductPage({ params }: Props) {
   if (!data) notFound();
   const { product, shop } = data;
 
-  const [categories, shopCerts] = await Promise.all([getCategories(), getCertificationsByShop(product.shop_id)]);
+  const [categories, shopCerts, reviews, badMax] = await Promise.all([
+    getCategories(),
+    getCertificationsByShop(product.shop_id),
+    getProductReviews(product.id),
+    getBadMaxStars(),
+  ]);
   const categoryName = categories.find((c) => c.slug === product.category)?.name ?? product.category;
   const certs = shopCerts.filter((c) => c.product_id === product.id);
 
@@ -104,7 +111,11 @@ export default async function ProductPage({ params }: Props) {
             </div>
           )}
           <div className="order-6">
-            <ReviewsComing title={COPY.shop.reviewsComingTitle} body={COPY.shop.reviewsComingBody} />
+            <ReviewSection
+              reviews={reviews}
+              stats={statsFromReviews(reviews, badMax)}
+              writeHref={`/shops/${shop.slug}/review?product=${encodeURIComponent(product.slug)}`}
+            />
           </div>
         </div>
         <div className="contents lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-6">
