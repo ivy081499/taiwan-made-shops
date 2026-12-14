@@ -422,7 +422,8 @@ create table public.moderation_actions (
                   'confirm_shop', 'unconfirm_shop', 'auto_hide_shop',
                   'hide_review', 'unhide_review', 'remove_review', 'request_evidence',
                   'hide_reply', 'remove_reply', 'ban_user', 'unban_user',
-                  'resolve_report', 'approve_claim', 'reject_claim')),
+                  'hide_product', 'unhide_product', 'edit_product', 'confirm_link', 'remove_link',
+                  'reveal_email', 'resolve_report', 'approve_claim', 'reject_claim')),
   target_table text not null,
   target_id    uuid not null,
   report_id    uuid references public.reports (id) on delete set null,
@@ -547,6 +548,11 @@ begin
       update reviews set status = 'hidden', status_reason = p_note,
              evidence_due_at = coalesce(p_due_at, now() + interval '7 days') where id = p_target_id;
       v_table := 'reviews';
+    when 'hide_product'   then update products set status = 'hidden',    status_reason = p_note where id = p_target_id; v_table := 'products';
+    when 'unhide_product' then update products set status = 'published', status_reason = null where id = p_target_id; v_table := 'products';
+    -- 路人提供的連結：確認後改成管理員來源（官網類才會公開），或直接刪掉
+    when 'confirm_link'  then update shop_links set source = 'admin' where id = p_target_id and source = 'suggested'; v_table := 'shop_links';
+    when 'remove_link'   then delete from shop_links where id = p_target_id; v_table := 'shop_links';
     when 'ban_user'      then update profiles set is_banned = true  where id = p_target_id; v_table := 'profiles';
     when 'unban_user'    then update profiles set is_banned = false where id = p_target_id; v_table := 'profiles';
     else raise exception 'unknown_action';
@@ -574,3 +580,31 @@ begin
 end;
 $$;
 revoke execute on function public.resolve_report(uuid, public.report_status, text) from anon;
+
+-- 依 IP 限速（匿名檢舉每小時 5 次等）：Vercel 沒有共用記憶體，次數記在資料庫。
+-- 只存 IP 的雜湊；只有伺服器（service role）能呼叫，管理員只能讀（後台總覽「被限速次數」）。
+create table public.rate_limit_hits (
+  id         bigint generated always as identity primary key,
+  bucket     text not null check (char_length(bucket) between 1 and 40),
+  key_hash   text not null check (char_length(key_hash) between 16 and 128),
+  blocked    boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index rate_limit_hits_idx on public.rate_limit_hits (bucket, key_hash, created_at);
+alter table public.rate_limit_hits enable row level security;
+create policy "管理員讀取限速紀錄" on public.rate_limit_hits for select using (public.is_admin());
+
+-- 回傳 true＝放行；超過就記一筆 blocked 並回傳 false。順手清掉 2 天前的紀錄。
+create or replace function public.hit_rate_limit(
+  p_bucket text, p_key_hash text, p_max int, p_window interval
+) returns boolean language plpgsql security definer set search_path = public as $$
+declare v_n int;
+begin
+  delete from rate_limit_hits where created_at < now() - interval '2 days';
+  select count(*) into v_n from rate_limit_hits
+   where bucket = p_bucket and key_hash = p_key_hash and not blocked and created_at > now() - p_window;
+  insert into rate_limit_hits (bucket, key_hash, blocked) values (p_bucket, p_key_hash, v_n >= p_max);
+  return v_n < p_max;
+end;
+$$;
+revoke execute on function public.hit_rate_limit(text, text, int, interval) from public, anon, authenticated;
