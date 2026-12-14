@@ -57,7 +57,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <SuggestBanner title="知道好的台灣製造店家？" cta="建議店家" href="/about#suggest" />
+      <SuggestBanner title="知道好的台灣製造店家？" cta="建議店家" href="/shops/new" />
     </div>
   );
 }
