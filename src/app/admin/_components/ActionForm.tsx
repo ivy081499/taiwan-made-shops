@@ -4,22 +4,24 @@ import { startTransition, useActionState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { moderateAction, resolveReportAction, type AdminState } from "@/lib/actions/admin";
+import { moderateAction, resolveReportAction, reviewClaimAction, revokeClaimAction, type AdminState } from "@/lib/actions/admin";
 import { COPY_ADMIN } from "@/lib/copy-admin";
 import { EVIDENCE_DUE_DAYS } from "@/lib/site";
 
 type Props = {
-  fn: "moderate" | "resolve";
+  fn: keyof typeof FNS;
   label: string;
   hidden: Record<string, string>;
   variant?: "primary" | "secondary" | "danger";
   dueDays?: boolean;
 };
 
+const FNS = { moderate: moderateAction, resolve: resolveReportAction, claim: reviewClaimAction, revoke: revokeClaimAction };
+
 // 一個動作按鈕：點開後填說明再送出（每一步都要填說明，spec/05-auth-admin.md）
 export function ActionForm({ fn, label, hidden, variant = "secondary", dueDays }: Props) {
   const [state, action, pending] = useActionState<AdminState, FormData>(
-    fn === "moderate" ? moderateAction : resolveReportAction,
+    FNS[fn],
     {},
   );
   const id = `${label}-${Object.values(hidden).join("-")}`.replace(/[^a-zA-Z0-9-]/g, "");

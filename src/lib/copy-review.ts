@@ -36,6 +36,7 @@ export const COPY_REVIEW = {
   boughtAs: (label: string) => `買到的是：${label}`,
   forProduct: (name: string) => `評的商品：${name}`,
   report: "檢舉",
+  shopReply: "店家回覆",
   hiddenMine: (reason: string) => `你的評論目前隱藏中：${reason}`,
   errors: {
     notSignedIn: "請先登入",

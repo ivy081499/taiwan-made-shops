@@ -41,3 +41,4 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 | 分支 claude/m9-add-shop | PR #19 | 通過（check:spec、lint、typecheck、test 216、build、e2e） | 稽核：寫入只用登入 client，RLS 與每天 5 家限制是最後一道關；路人官網改存成未確認連結；http 與非官方網域被擋 |
 | 分支 claude/m10-admin | PR #20 | 通過（check:spec、check:tokens、lint、typecheck、test 230、build、e2e） | 稽核：後台 middleware 與頁面兩道關回 404；每個 action 重新確認管理員；證據檔看檔頭；處理紀錄改不了刪不掉（資料庫測試）；IP 只存雜湊 |
 | 分支 claude/m8-reviews | PR #22 | 通過（check:spec、check:tokens、lint、typecheck、test 234、build、e2e 98） | 稽核：送出與編輯只走 submit_review／edit_review；證據規則前端與資料庫同一套；第一次發文過 Turnstile；評論純文字顯示 |
+| 分支 claude/m11-claims | PR #23 | 通過（check:spec、check:tokens、lint、typecheck、test 249、build、e2e 104） | 稽核：驗證碼與抓貼文只由伺服器寫；抓網址限同網域、擋內網 IP、不跟轉址、8 秒、1MB；店家改不了可信度與確認狀態、刪不掉評論（資料庫測試）；撤銷認領留紀錄 |

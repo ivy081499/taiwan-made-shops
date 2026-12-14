@@ -231,3 +231,32 @@ export async function saveCategoryAction(_prev: AdminState, fd: FormData): Promi
   refresh();
   return { ok: true };
 }
+
+// ---- 認領（M11）：通過或退回用 review_claim()，撤銷用 revoke_claim()，都會寫處理紀錄 ----
+export async function reviewClaimAction(_prev: AdminState, fd: FormData): Promise<AdminState> {
+  const parsed = z
+    .object({ claimId: uuid, decision: z.enum(["approve", "reject"]), note })
+    .safeParse({ claimId: get(fd, "claimId"), decision: get(fd, "decision"), note: get(fd, "note") });
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  const admin = await adminOrNull();
+  if (!admin) return FORBIDDEN;
+  const { error } = await admin.supabase.rpc("review_claim", {
+    p_claim_id: parsed.data.claimId,
+    p_approve: parsed.data.decision === "approve",
+    p_note: parsed.data.note,
+  });
+  if (error) return error.message.includes("target_not_found") ? { message: "這筆申請已經處理過" } : FAILED;
+  refresh();
+  return { ok: true };
+}
+
+export async function revokeClaimAction(_prev: AdminState, fd: FormData): Promise<AdminState> {
+  const parsed = z.object({ shopId: uuid, note }).safeParse({ shopId: get(fd, "shopId"), note: get(fd, "note") });
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+  const admin = await adminOrNull();
+  if (!admin) return FORBIDDEN;
+  const { error } = await admin.supabase.rpc("revoke_claim", { p_shop_id: parsed.data.shopId, p_note: parsed.data.note });
+  if (error) return error.message.includes("target_not_found") ? { message: "這家店目前沒有被認領" } : FAILED;
+  refresh();
+  return { ok: true };
+}

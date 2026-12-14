@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
@@ -131,6 +132,14 @@ export default async function ShopPage({ params }: Props) {
           </div>
           <div className="order-9">
             <ReportLink shopSlug={shop.slug} />
+            {shop.confirmed_via !== "claim" && (
+              <p className="text-sm text-text-muted">
+                你是經營者？
+                <Link href={`/shops/${shop.slug}/claim`} className="inline-flex min-h-11 items-center text-primary-strong underline underline-offset-4">
+                  認領這家店
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       </div>

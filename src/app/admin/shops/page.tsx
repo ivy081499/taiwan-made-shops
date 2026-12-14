@@ -104,6 +104,9 @@ export default async function AdminShops({ searchParams }: Props) {
             <ActionForm fn="moderate" label="恢復上架" hidden={{ ...hidden, action: "unhide_shop" }} />
           )}
           <ShopEditForm v={s} />
+          {Boolean(detail.shop.is_verified) && (
+            <ActionForm fn="revoke" label="撤銷認領" variant="danger" hidden={{ shopId: s.id }} />
+          )}
         </div>
         <section className="flex flex-col gap-2">
           <h3 className="font-semibold">社群與商店連結</h3>

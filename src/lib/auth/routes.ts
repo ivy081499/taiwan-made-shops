@@ -1,7 +1,7 @@
 // 登入相關的網址規則（純函式，middleware 與 server 都能用）
 
-// 要登入才能開的頁面（spec/02-pages.md：/me 本人、/onboarding 首次登入者、/shops/new 建議店家）
-const PROTECTED_PREFIXES = ["/me", "/onboarding", "/shops/new"];
+// 要登入才能開的頁面（spec/02-pages.md：/me 本人、/onboarding 首次登入者、/shops/new 建議店家、/dashboard 店家後台）
+const PROTECTED_PREFIXES = ["/me", "/onboarding", "/shops/new", "/dashboard"];
 
 export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
