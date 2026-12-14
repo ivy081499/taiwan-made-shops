@@ -1,0 +1,82 @@
+/*
+ * 正式主題「藍染」（M12）：瓷白底、藍染深藍、朱印紅只用在「已驗證」這類印記。
+ * 標題明體（Noto Serif TC）、內文黑體（Noto Sans TC）。值照 docs/spec/06-design.md 的表。
+ */
+@theme {
+  --color-*: initial;
+
+  --color-bg: #f4f5f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e9ece8;
+  --color-text: #17212e;
+  --color-text-muted: #556070;
+  --color-border: #d8dcd9;
+  --color-primary: #24466e;
+  --color-primary-strong: #1c3a5e;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #b3261e;
+  --color-accent-strong: #9a1f18;
+  --color-success: #2e6b45;
+  --color-warning: #85570f;
+  --color-danger: #a3261c;
+  --color-star: #b07a1e;
+
+  --color-origin-made: #1c3a5e;
+  --color-origin-processed: #2c6664;
+  --color-origin-brand: #85570f;
+  --color-origin-not: #5b6470;
+
+  --color-border-strong: color-mix(in srgb, var(--color-text-muted) 60%, var(--color-border));
+  --color-primary-hover: color-mix(in srgb, var(--color-primary-strong) 80%, var(--color-text));
+  --color-primary-surface: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  --color-danger-surface: color-mix(in srgb, var(--color-danger) 7%, var(--color-surface));
+  --color-warning-surface: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
+  --color-success-surface: color-mix(in srgb, var(--color-success) 8%, var(--color-surface));
+  /* 深藍色帶上的次要文字與框線 */
+  --color-on-primary-muted: color-mix(in srgb, var(--color-primary-contrast) 78%, var(--color-primary));
+  --color-on-primary-line: color-mix(in srgb, var(--color-primary-contrast) 22%, var(--color-primary));
+
+  --font-sans: var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-heading: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.65;
+  --text-base: 1rem;
+  --text-base--line-height: 1.75;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.45;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 1.35;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.25;
+  --text-4xl: 2.875rem;
+  --text-4xl--line-height: 1.2;
+
+  --spacing-section: 3.5rem;
+  --spacing-card: 1.25rem;
+
+  /* 圓角分層：控制項 6、卡片 10、大區塊 14；pill 只給頭像 */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-pill: 999px;
+
+  --shadow-card: none;
+  --shadow-popover: 0 10px 30px -8px color-mix(in srgb, var(--color-text) 22%, transparent);
+
+  --focus-ring-width: 3px;
+  --focus-ring-color: var(--color-primary);
+
+  --container-content: 1200px;
+  --container-prose: 45rem;
+}
+
+:root {
+  --space-section: var(--spacing-section);
+  --space-card: var(--spacing-card);
+}

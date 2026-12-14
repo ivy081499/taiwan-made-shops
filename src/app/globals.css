@@ -1,6 +1,6 @@
 @import "tailwindcss";
 /* 主題：改版時只換這一行 */
-@import "../styles/themes/default.css";
+@import "../styles/themes/indigo.css";
 
 /*
  * 讓 /dev/ui 能固定顯示 hover、focus 狀態：

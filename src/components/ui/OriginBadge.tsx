@@ -24,7 +24,7 @@ export function OriginBadge({ level, className }: { level: OriginLevel; classNam
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-pill border bg-surface px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-[3px] border border-l-4 bg-surface py-0.5 pr-2 pl-1.5 text-xs font-semibold tracking-wide whitespace-nowrap",
         tones[level],
         className,
       )}

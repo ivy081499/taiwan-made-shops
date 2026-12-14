@@ -29,7 +29,7 @@
 | `spec/03-data.md` | 資料表與關鍵設計（SQL 在 `docs/sql/`） |
 | `spec/04-media.md` | 照片影片放 R2、上傳流程、儲存介面 |
 | `spec/05-auth-admin.md` | 登入、管理後台、檢舉與下架、認領與店家後台 |
-| `spec/06-design.md` | 主題 B tokens、主題層規則、無障礙底線 |
+| `spec/06-design.md` | 藍染 tokens、設計方向、主題層規則、無障礙底線 |
 | `spec/07-security.md` | 資安、防惡意攻擊、個資、備份、出事步驟、SEO、效能 |
 | `spec/08-accounts-costs.md` | 要開的帳號、環境變數、每月費用 |
 | `spec/09-workflow.md` | Claude Code 與 Gemini 分工、防衝突規則 |

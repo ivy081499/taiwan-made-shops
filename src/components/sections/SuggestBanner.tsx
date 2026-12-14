@@ -4,9 +4,9 @@ export type SuggestBannerProps = { title: string; cta: string; href: string };
 
 export function SuggestBanner({ title, cta, href }: SuggestBannerProps) {
   return (
-    <section className="flex flex-col items-start gap-3 rounded-lg border border-border bg-surface p-card sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-lg font-medium">{title}</p>
-      <ButtonLink href={href} variant="secondary">
+    <section className="flex flex-col items-start gap-4 border-y border-border py-8 sm:flex-row sm:items-center sm:justify-between">
+      <p className="font-heading text-xl font-bold">{title}</p>
+      <ButtonLink href={href} variant="primary">
         {cta}
       </ButtonLink>
     </section>

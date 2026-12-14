@@ -15,7 +15,7 @@ export function Badge({ tone = "neutral", className, ...rest }: ComponentProps<"
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded-pill border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-xs font-medium tracking-wide whitespace-nowrap",
         tones[tone],
         className,
       )}

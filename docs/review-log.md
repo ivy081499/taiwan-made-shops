@@ -43,3 +43,4 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 | 分支 claude/m8-reviews | PR #22 | 通過（check:spec、check:tokens、lint、typecheck、test 234、build、e2e 98） | 稽核：送出與編輯只走 submit_review／edit_review；證據規則前端與資料庫同一套；第一次發文過 Turnstile；評論純文字顯示 |
 | 分支 claude/m11-claims | PR #23 | 通過（check:spec、check:tokens、lint、typecheck、test 249、build、e2e 104） | 稽核：驗證碼與抓貼文只由伺服器寫；抓網址限同網域、擋內網 IP、不跟轉址、8 秒、1MB；店家改不了可信度與確認狀態、刪不掉評論（資料庫測試）；撤銷認領留紀錄 |
 | 分支 claude/m13-materials | PR #24 | 通過（check:spec、check:tokens、lint、typecheck、test 252、build、e2e 104） | 稽核：只有認領店家能替自己的店新增；對方店家確認前路人看不到（資料庫測試）；確認只能由被標的店家做 |
+| 分支 claude/m12-visual-redesign | PR #25 | 通過（check:spec、check:tokens、lint、typecheck、test 252、build、e2e 104） | 稽核：顏色全走 tokens；小字對比都在 4.5:1 以上；手機與桌機截圖看過；明體改自帶字檔，避免打包抓 Google 字型失敗 |

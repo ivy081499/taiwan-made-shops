@@ -14,7 +14,7 @@ export function ActiveFilters({ chips, clearHref }: ActiveFiltersProps) {
           <Link
             href={c.href}
             aria-label={`移除條件：${c.label}`}
-            className="inline-flex min-h-11 items-center gap-1 rounded-pill border border-primary bg-primary-surface px-3 text-sm text-primary-strong hover:border-primary-strong"
+            className="inline-flex min-h-11 items-center gap-1 rounded-md border border-primary bg-primary-surface px-3 text-sm text-primary-strong hover:border-primary-strong"
           >
             {c.label}
             <span aria-hidden="true">×</span>

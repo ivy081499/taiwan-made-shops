@@ -23,10 +23,10 @@ export function ShopHeader({ shop, categoryNames }: ShopHeaderProps) {
   const levels = [...shop.origin_levels].sort((a, b) => LEVEL_ORDER.indexOf(a) - LEVEL_ORDER.indexOf(b));
   return (
     <header className="flex flex-col gap-3">
-      <h1 className="text-2xl font-bold sm:text-3xl">{shop.name}</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{shop.name}</h1>
       <div className="flex flex-wrap items-center gap-1.5">
         {levels.map((o) => (
-          <Link key={o} href="/about#origin" aria-label={`${ORIGIN_LEVELS[o]}：看產地等級說明`} className="inline-flex rounded-pill">
+          <Link key={o} href="/about#origin" aria-label={`${ORIGIN_LEVELS[o]}：看產地等級說明`} className="inline-flex rounded-sm">
             <OriginBadge level={o} />
           </Link>
         ))}
@@ -53,7 +53,7 @@ export function ShopHeader({ shop, categoryNames }: ShopHeaderProps) {
             <li key={c}>
               <Link
                 href={searchHref({ categories: [c] })}
-                className="inline-flex min-h-11 items-center rounded-pill border border-border bg-surface px-3 text-sm text-text hover:bg-surface-muted"
+                className="inline-flex min-h-11 items-center rounded-md border border-border bg-surface px-3 text-sm text-text hover:bg-surface-muted"
               >
                 #{categoryNames.get(c) ?? c}
               </Link>
