@@ -8,6 +8,7 @@ export const COPY_ADMIN = {
     { href: "/admin/reviews", label: "評論" },
     { href: "/admin/reports", label: "檢舉" },
     { href: "/admin/claims", label: "認領" },
+    { href: "/admin/materials", label: "原料來源" },
     { href: "/admin/categories", label: "類別" },
     { href: "/admin/users", label: "會員" },
     { href: "/admin/log", label: "處理紀錄" },

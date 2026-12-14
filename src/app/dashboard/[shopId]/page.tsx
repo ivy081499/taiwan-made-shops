@@ -6,6 +6,8 @@ import { StarRating } from "@/components/ui/StarRating";
 import { loginPath } from "@/lib/auth/routes";
 import { getSessionUser } from "@/lib/auth/server";
 import { getCategories, subCategories } from "@/lib/data/categories";
+import { getDashboardMaterials } from "@/lib/data/materials";
+import { MaterialsSection } from "./Materials";
 import { LinksSection, ProductsSection, ReplyForm, ShopInfoForm } from "./Sections";
 
 export const metadata: Metadata = { title: "店家後台", robots: { index: false } };
@@ -22,13 +24,14 @@ export default async function ShopDashboard({ params }: Props) {
   const { data: isOwner } = await sb.rpc("is_shop_owner", { p_shop_id: shopId });
   if (isOwner !== true) notFound();
 
-  const [shopRes, linksRes, productsRes, reviewsRes, repliesRes, categories] = await Promise.all([
+  const [shopRes, linksRes, productsRes, reviewsRes, repliesRes, categories, materials] = await Promise.all([
     sb.from("shops").select("*").eq("id", shopId).single(),
     sb.from("shop_links").select("id, kind, url, source").eq("shop_id", shopId).order("created_at"),
     sb.from("products").select("id, name, category, origin_level, brand, model, description, product_url, price_twd, origin_note, status").eq("shop_id", shopId).order("created_at"),
     sb.from("reviews").select("id, quality_score, body, created_at").eq("shop_id", shopId).eq("status", "published").order("created_at", { ascending: false }).limit(100),
     sb.from("shop_replies").select("id, review_id, body").eq("shop_id", shopId),
     getCategories(),
+    getDashboardMaterials(sb, shopId),
   ]);
   const shop = shopRes.data as Record<string, string | null> & { id: string; slug: string; name: string };
   if (!shop) notFound();
@@ -56,6 +59,10 @@ export default async function ShopDashboard({ params }: Props) {
           products={(productsRes.data ?? []) as never}
           categories={subCategories(categories).map((c) => ({ value: c.slug, label: c.name }))}
         />
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-semibold">原料與製造來源</h2>
+        <MaterialsSection shopId={shopId} mine={materials.mine} incoming={materials.incoming} />
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">評論與回覆</h2>

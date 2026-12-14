@@ -7,6 +7,8 @@ import { JsonLd } from "@/components/sections/JsonLd";
 import { OriginInfoCard } from "@/components/sections/OriginInfoCard";
 import { ReportLink } from "@/components/sections/PageFooterNote";
 import { ReviewSection } from "@/components/sections/ReviewSection";
+import { ShopMaterials } from "@/components/sections/ShopMaterials";
+import { getPublicMaterials } from "@/lib/data/materials";
 import { ProductGrid } from "@/components/sections/ProductCard";
 import { ShopProducts } from "@/components/sections/ProductSections";
 import { ShopActions } from "@/components/sections/ShopActions";
@@ -58,13 +60,14 @@ export default async function ShopPage({ params }: Props) {
   const shop = await loadShop(slug);
   if (!shop) notFound();
 
-  const [categories, certs, links, products, reviews, stats] = await Promise.all([
+  const [categories, certs, links, products, reviews, stats, materials] = await Promise.all([
     getCategories(),
     getCertificationsByShop(shop.id),
     getPublicShopLinks(shop.id),
     getProductsByShop(shop.id),
     getShopReviews(shop.id),
     getShopStats(shop.id),
+    getPublicMaterials(shop.id),
   ]);
   const categoryNames = new Map(categories.map((c) => [c.slug, c.name]));
   const pageUrl = absoluteUrl(`/shops/${shop.slug}`);
@@ -108,6 +111,9 @@ export default async function ShopPage({ params }: Props) {
               </ShopProducts>
             </div>
           )}
+          <div className="order-5">
+            <ShopMaterials uses={materials.uses} supplies={materials.supplies} />
+          </div>
           <div className="order-8">
             <ReviewSection reviews={reviews} stats={stats} writeHref={`/shops/${shop.slug}/review`} showProduct />
           </div>
