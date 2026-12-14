@@ -15,7 +15,8 @@ for (const path of PAGES) {
 test("首頁可用 Tab 走完所有可點的東西，焦點看得見", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium");
   await page.goto("/");
-  const count = await page.locator("a[href], button, input, select, textarea").count();
+  // 只算看得到的（手機選單收起來、桌機才有的搜尋框等不算）
+  const count = await page.locator("a[href], button, input, select, textarea, summary").filter({ visible: true }).count();
   for (let i = 0; i < count; i++) {
     await page.keyboard.press("Tab");
     const info = await page.evaluate(() => {

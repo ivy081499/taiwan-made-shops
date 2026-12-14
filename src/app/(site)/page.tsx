@@ -1,42 +1,63 @@
-export const revalidate = 60;
+export const revalidate = 300;
 
+import type { Metadata } from "next";
 import Link from "next/link";
-import { SearchForm } from "@/components/SearchForm";
-import { ShopCard } from "@/components/ShopCard";
-import { Card } from "@/components/ui/Card";
-import { getCategories } from "@/lib/data/categories";
+import { CategoryShortcuts } from "@/components/sections/CategoryShortcuts";
+import { HomeHero } from "@/components/sections/HomeHero";
+import { OriginLevelCards } from "@/components/sections/OriginLevelCards";
+import { ShopGrid } from "@/components/sections/ShopGrid";
+import { SuggestBanner } from "@/components/sections/SuggestBanner";
+import { absoluteUrl } from "@/components/sections/seo";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { COPY } from "@/lib/copy";
+import { getCategories, subCategories } from "@/lib/data/categories";
 import { searchShops } from "@/lib/data/shops";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: { absolute: SITE_NAME },
+  description: SITE_TAGLINE,
+  alternates: { canonical: absoluteUrl("/") },
+  openGraph: { title: SITE_NAME, description: SITE_TAGLINE, url: absoluteUrl("/"), siteName: SITE_NAME, locale: "zh_TW", type: "website" },
+};
+
+// TODO(主線補 copy key)：產地等級四卡的說明、建議店家橫幅、空狀態文字
+const ORIGIN_ITEMS = [
+  { level: "made_in_taiwan", body: "在台灣完全生產，或在台灣完成最後的實質轉型。原料可以進口。" },
+  { level: "processed_in_taiwan", body: "在台灣加工、組裝或分裝，但還沒達到實質轉型。" },
+  { level: "taiwan_brand", body: "品牌或設計在台灣，在國外工廠製造。" },
+  { level: "not_taiwan", body: "原產地是其他國家。站上不收只有這一級的店。" },
+] as const;
 
 export default async function HomePage() {
   const [{ shops }, categories] = await Promise.all([searchShops({ sort: "newest" }), getCategories()]);
   const names = new Map(categories.map((c) => [c.slug, c.name]));
+  const latest = shops.slice(0, 6);
 
+  // 區塊順序（版面 v1）：主視覺 → 類別捷徑 → 產地等級說明 → 最新上架 → 建議店家
   return (
     <div className="flex flex-col gap-section">
-      <Card className="px-6 py-10 sm:px-10">
-        <p className="text-sm font-medium text-accent-strong">支持台貨，從找得到開始</p>
-        <h1 className="mt-2 text-2xl font-bold sm:text-3xl">找到真正在台灣製造的店家</h1>
-        <p className="mt-3 max-w-2xl text-text-muted">
-          每家店都標示產地：台灣製造、台灣加工、台灣品牌國外製造，或非台灣製造，買之前就知道。
-        </p>
-        <div className="mt-6">
-          <SearchForm categories={categories} />
-        </div>
-      </Card>
+      <HomeHero title={COPY.home.heroTitle} lead={COPY.home.heroLead} />
+      <CategoryShortcuts title={COPY.home.browseCategories} categories={subCategories(categories)} />
+      <OriginLevelCards title={COPY.home.howItWorksTitle} items={ORIGIN_ITEMS} moreLabel="看判斷方式" />
 
-      <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="text-xl font-semibold">最新上架</h2>
+      <section aria-labelledby="home-latest">
+        <div className="mb-3 flex items-end justify-between gap-4">
+          <h2 id="home-latest" className="text-xl font-semibold">
+            {COPY.home.latestShops}
+          </h2>
           <Link href="/search" className="inline-flex min-h-11 items-center text-sm text-primary-strong underline-offset-4 hover:underline">
             看全部店家
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {shops.slice(0, 6).map((shop) => (
-            <ShopCard key={shop.id} shop={shop} categoryNames={names} />
-          ))}
-        </div>
+        {latest.length ? (
+          <ShopGrid shops={latest} categoryNames={names} />
+        ) : (
+          <EmptyState title="店家整理中，很快上線。" />
+        )}
       </section>
+
+      <SuggestBanner title="知道好的台灣製造店家？" cta="建議店家" href="/about#suggest" />
     </div>
   );
 }

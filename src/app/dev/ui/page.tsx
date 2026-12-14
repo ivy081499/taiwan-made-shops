@@ -121,7 +121,7 @@ export default function DevUiPage() {
         <div className="flex flex-wrap gap-2">
           <Badge>neutral</Badge>
           <Badge tone="primary">primary</Badge>
-          <Badge tone="success">已認證店家</Badge>
+          <Badge tone="success">已確認</Badge>
           <Badge tone="warning">草稿</Badge>
           <Badge tone="danger">已隱藏</Badge>
         </div>

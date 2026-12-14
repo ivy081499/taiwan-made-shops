@@ -1,0 +1,29 @@
+/*
+ * M12 候選主題 A（清爽信賴：藍綠＋白）。只換顏色，字體、間距、圓角沿用主題 B。
+ * 試用：把 src/app/globals.css 的 themes/default.css 換成這個檔。Ivy 確認前不切換。
+ * 對比已驗：文字與各狀態色放在 bg／surface 上都 ≥ 4.5:1；按鈕白字在 primary-strong 上 ≥ 4.5:1。
+ */
+@import "./default.css";
+
+@theme {
+  --color-bg: #f4f7f8;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e4ebee;
+  --color-text: #1b2830;
+  --color-text-muted: #56636c;
+  --color-border: #d3dce1;
+  --color-primary: #2f6f8f;
+  --color-primary-strong: #235a75;
+  --color-primary-contrast: #ffffff;
+  --color-accent: #c0553a;
+  --color-accent-strong: #973f28;
+  --color-success: #2c7149;
+  --color-warning: #85570a;
+  --color-danger: #ab392d;
+  --color-star: #b47d1c;
+
+  --color-origin-made: #2c7149;
+  --color-origin-processed: #2b6684;
+  --color-origin-brand: #85570a;
+  --color-origin-not: #5c636b;
+}

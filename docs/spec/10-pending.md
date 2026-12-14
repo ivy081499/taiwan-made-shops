@@ -17,9 +17,28 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | 要不要開嵌入地圖 | 店家頁 | 只放「在 Google 地圖開啟」連結 | Ivy（Google Cloud 可能要綁卡） |
 | 網域 | 網址、登入回呼 | 用 `zhichi-taihuo.vercel.app` | Ivy（每年約 NT$500～800） |
 | 備份要不要排程 | 資安 | Ivy 每週手動跑 `scripts/backup.sh` | Ivy |
-| M3 政府資料腳本由哪個視窗做 | `scripts/`、`data/`、套件 | 依 Ivy 12/11 晚指示由視窗 B 做；新 Code A 不開 M3 分支；`package.json`、lockfile、`.gitignore` 只由 A 改（審查視窗判斷，見 #7） | Ivy（確認） |
-| Dependabot 大版本升級（Next 16、TypeScript 7、eslint-config-next 16、@types/node 26） | 套件 | 不合併；A 在 `.github/dependabot.yml` 忽略 major、react 與 react-dom 綁一起（審查視窗判斷，見 PR #1～#5） | Ivy（要升 Next 16 才改決策） |
-| `npm audit` high：Next 15 內附的 postcss | 套件、CI | A 先用 `overrides` 修；修不掉再請 Ivy 決定是否暫時例外（見 #6） | Ivy |
+| M3 政府資料腳本由哪個視窗做 | `scripts/`、`data/`、套件 | 12/11 深夜由子代理 B 做（worktree `tms-data`）；套件與設定只由主線改（#7） | Ivy（確認） |
+| Dependabot 大版本升級（Next 16、TypeScript 7、eslint-config-next 16、@types/node 26） | 套件 | 已在 `.github/dependabot.yml` 忽略 major、react 一組升；舊 PR #1～#5 已自動關閉；react 19.3.1 由 #13 升好 | Ivy（要升 Next 16 才改決策） |
+| `npm audit` high：Next 15 內附的 postcss | 套件、CI | 已用 `overrides` 修好（#9），audit 0 個漏洞 | —（已解決，Ivy 看過可刪此列） |
+| 搜尋類別網址參數叫 `cat` 還是 `category` | M4 搜尋網址 | 12/14 規格已改成和程式一樣用 `category` | Ivy（要改回 `cat` 再說） |
+| 距離排序 | M4 搜尋 | 還沒有取得使用者位置的介面，搜尋頁先不顯示「距離」；「評價」照階段 1 不顯示 | Claude Code（M8 後一起做） |
+| 首頁「熱門店家」 | 首頁 | 12/14 規格表格已改成和版面 v1 一致（不放熱門店家）；有評論後要不要加 | Ivy |
+| 產地說明卡「資料最後更新」、已認證徽章、預設分享圖 | 店家頁、SEO | 資料層沒有更新時間欄位、徽章種類待定（M14）、沒有分享圖；先不顯示 | Claude Code（主線補資料欄位）／Ivy（分享圖） |
+| onboarding 同意框幾個 | M7 | 12/14 頁面規格已改成兩個，和登入規格、程式一致 | Ivy（確認） |
+| 刪除帳號怎麼做 | M7 /me | 本人公開評論改隱藏、暱稱改「已刪除的會員」、Supabase Auth 軟刪除（不能再登入、Email 清掉）；同一 Google／LINE 再登入會變新帳號。還沒在真的 Supabase 上測 | Ivy 與律師 |
+| M8 照片影片（R2） | M8 | 需要 R2 授權與是否綁卡，今晚沒做；刪評論時要一併刪 R2 檔（M7 已留 TODO） | Ivy（R2 授權、綁卡） |
+| M12 正式視覺 | M12 | 新增兩個候選主題檔（`src/styles/themes/candidate-a-clear.css` 清爽藍綠、`candidate-c-retro.css` 台式復古），只換顏色、對比都達標；沒有切換 | Ivy（挑一個或給參考圖） |
+| 商品的檢舉記在哪 | M10 | 資料庫檢舉對象只有店家、評論、回覆；商品頁的檢舉記在所屬店家，說明帶商品名 | Ivy（要分開再加資料庫欄位） |
+
+### 12/14 規格一致性檢查
+
+照 `docs/DECISIONS.md` 與 `docs/sql/` 正本修正，舊文字已直接替換（commit「規格一致性檢查」）：
+
+- 首頁表格寫「熱門店家」，版面 v1 沒有：表格改成和版面一致。
+- 店家頁標題區有「已認證徽章」：和「不要用認證字眼」「驗證徽章畫面先不做（M14）」衝突，刪掉；認領通過改顯示「已確認（認領）」。
+- 搜尋類別參數 `cat`：改成程式用的 `category`。
+- /report 表單的檢舉類型、字數、證據：和資料庫 `reports` 不一致，改成資料庫的七種理由、10～2000 字、最多 3 個證據檔。
+- /onboarding 只寫一個同意框：改成兩個，和登入規格一致。
 
 ### 等 Ivy 操作的步驟（M0 環境設定，12/11 晚）
 
@@ -27,8 +46,11 @@ Claude Code 已做完能用指令做的部分（GitHub 已開 Dependabot 警示�
 
 | 服務 | Ivy 要做的事 | 做完後 Claude Code 接著做 |
 | --- | --- | --- |
-| Supabase | 沒帳號先到 https://supabase.com/dashboard/sign-up 用 GitHub 註冊；然後在終端機執行 `cd ~/Desktop/程式/taiwan-made-shops && npx supabase login`，瀏覽器按允許 | 建 zhichi-taihuo（Free、ap-northeast-1）、link、金鑰寫進 `.env.local`；補完 M2 剩下三項：`db push` 推 0001、產生 `src/lib/database.types.ts`（目前 `src/lib/types.ts` 是照 SQL 手寫）、手動加一筆測試店家確認網站讀得到 |
+| Supabase | 沒帳號先到 https://supabase.com/dashboard/sign-up 用 GitHub 註冊；然後在終端機執行 `cd ~/Desktop/程式/taiwan-made-shops && npx supabase login`，瀏覽器按允許 | 建 zhichi-taihuo（Free、ap-northeast-1）、link、金鑰寫進 `.env.local`；補完 M2 剩下三項：`db push` 推 0001 與 0002（12/11 深夜 M7 已放進 migrations）、產生 `src/lib/database.types.ts`（目前 `src/lib/types.ts` 是照 SQL 手寫）、手動加一筆測試店家確認網站讀得到 |
 | Vercel | 沒帳號先到 https://vercel.com/signup 選 Hobby、用 GitHub 註冊；然後執行 `npx vercel login`，瀏覽器按允許 | link 專案 zhichi-taihuo、接 GitHub、加環境變數 |
 | GitHub CI | GitHub 授權少了 workflow 權限，CI 設定推不上去。請執行 `gh auth refresh -h github.com -s workflow`，瀏覽器按允許 | 把 `.github/pending/ci.yml` 移回 `.github/workflows/ci.yml` 再推 |
 | Gemini CLI | 個人帳號已不支援這個工具（回應要改用 Antigravity）。要繼續用 Gemini 的話：到 https://aistudio.google.com/apikey 建免費 API 金鑰，自己放進 `~/.gemini/.env`（不要貼給 Claude Code）；或決定不用 Gemini | 在那之前，原本派給 Gemini 的小工作由 Claude Code 與子代理做，一樣照分工規則檢查後合併 |
 | Cloudflare | 執行 `npx wrangler login`，瀏覽器按允許（目前的授權少了權限）；R2 要不要綁卡由 Ivy 決定，不綁就 M8 前再問 | 建 R2 bucket、設 CORS；控制台步驟列清單給 Ivy |
+| 登入網址（Supabase 開好後） | Supabase 控制台 Authentication → URL Configuration：Site URL 填 `https://zhichi-taihuo.vercel.app`；Redirect URLs 加 `https://zhichi-taihuo.vercel.app/auth/callback` 與 `http://localhost:3000/auth/callback` | 測登入流程 |
+| Google 登入（M7） | Google Cloud Console 建 OAuth 同意畫面與「網頁應用程式」用戶端；「已授權的重新導向 URI」填 `https://<專案代號>.supabase.co/auth/v1/callback`；把 Client ID、Secret 貼給 Claude Code | 寫進 Supabase Auth 設定；環境變數 `AUTH_PROVIDERS` 加 `google` |
+| LINE 登入（M7） | LINE Developers 建 Provider 與 LINE Login channel；Callback URL 填同一個 Supabase 回呼網址；把 Channel ID、Channel secret 貼給 Claude Code | Supabase 自訂登入 `custom:line`（先試 OIDC）；`AUTH_PROVIDERS` 加 `line` |

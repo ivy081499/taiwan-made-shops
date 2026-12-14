@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { Article } from "@/components/sections/Article";
+import { absoluteUrl } from "@/components/sections/seo";
+import { COPY } from "@/lib/copy";
+import { SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: COPY.legal.privacyTitle,
+  alternates: { canonical: absoluteUrl("/privacy") },};
+
+// 草稿內文（spec/07-security.md「個資」；M5 由 Gemini 改寫，正式上線前依律師意見定稿）
+const VERSION = "版本 0.1（草稿）．更新日 2026-12-11";
+
+export default function PrivacyPage() {
+  return (
+    <Article title={COPY.legal.privacyTitle} meta={VERSION} notice={COPY.legal.draftNotice}>
+      <section>
+        <h2>一、我們收集什麼</h2>
+        <p>目前瀏覽{SITE_NAME}不需要登入，我們不收集可以辨識你的個人資料。開放登入後，只會收集：</p>
+        <ul>
+          <li>登入帳號（Google 或 LINE 提供的帳號識別碼與 Email）。</li>
+          <li>你設定的暱稱。</li>
+          <li>你發表的評論、照片、影片與建議的店家。</li>
+        </ul>
+        <p>我們不收集真實姓名、電話、生日，也不收身分證件影像。</p>
+      </section>
+      <section>
+        <h2>二、怎麼使用</h2>
+        <ul>
+          <li>公開頁面只顯示暱稱，Email 永遠不公開。</li>
+          <li>Email 只用來處理檢舉、帳號相關通知。</li>
+          <li>上傳的照片會移除拍攝位置資訊。</li>
+        </ul>
+      </section>
+      <section>
+        <h2>三、保存與刪除</h2>
+        <p>你可以隨時在「我的」頁面下載自己的資料或刪除帳號。保存期間與刪除後評論的處理方式，會在律師審閱後補上。</p>
+      </section>
+      <section>
+        <h2>四、Cookie</h2>
+        <p>開放登入後，網站只使用維持登入狀態必要的 Cookie，不使用廣告追蹤。</p>
+      </section>
+      <section>
+        <h2>五、政策修改</h2>
+        <p>本政策修改時會更新本頁的版本與日期。</p>
+      </section>
+    </Article>
+  );
+}
