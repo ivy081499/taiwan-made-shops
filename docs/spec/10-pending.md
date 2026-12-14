@@ -16,7 +16,7 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | 要不要開嵌入地圖 | 店家頁 | 只放「在 Google 地圖開啟」連結 | Ivy（Google Cloud 可能要綁卡） |
 | 網域 | 網址、登入回呼 | 用 `zhichi-taihuo.vercel.app` | Ivy（每年約 NT$500～800） |
 | 備份要不要排程 | 資安 | Ivy 每週手動跑 `scripts/backup.sh` | Ivy |
-| M3 匯入後的資料庫容量 | Supabase 方案 | 12/14 Ivy 決定全部匯入（`--write` 預設全部）。約 24.6 萬個商品、估 300～450MB，接近 Supabase Free 500MB 上限，匯入後要看實際用量；超過就要升 Pro（每月 US$25，約 NT$800） | Ivy（匯入後看用量決定升不升級） |
+| M3 匯入後的資料庫容量 | Supabase 方案 | 12/15 定案只匯有效標章（預設），估約 40～60MB；匯入後看實際用量，接近 500MB 就先停止新增，不升級付費方案 | —（匯入後回報用量） |
 | 服飾、建材等沒有對應小類 | M3 類別 | 成衣、內衣、毛衣、泳裝約 5.4 萬個商品和建材、農藥、動物用藥都放「其他」；要不要加「衣物」小類或不匯非日用品 | Ivy |
 | 只有臺灣金選標章的出處文字 | 店家頁產地說明卡 | 卡片出處只有規格給的微笑標章原文；/about 列了金選資料集。金選要不要另一段卡片出處 | Ivy |
 | Dependabot 大版本升級（Next 16、TypeScript 7、eslint-config-next 16、@types/node 26） | 套件 | 已在 `.github/dependabot.yml` 忽略 major、react 一組升；舊 PR #1～#5 已自動關閉；react 19.3.1 由 #13 升好 | Ivy（要升 Next 16 才改決策） |
