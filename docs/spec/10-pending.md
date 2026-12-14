@@ -30,6 +30,8 @@ Claude Code 碰到時先用暫代值並標 `TODO(待定)`，不要自己決定�
 | 刪除帳號怎麼做 | M7 /me | 本人公開評論改隱藏、暱稱改「已刪除的會員」、Supabase Auth 軟刪除（不能再登入、Email 清掉）；同一 Google／LINE 再登入會變新帳號。還沒在真的 Supabase 上測 | Ivy 與律師 |
 | M8 照片影片（R2） | M8 | 需要 R2 授權與是否綁卡，今晚沒做；刪評論時要一併刪 R2 檔（M7 已留 TODO） | Ivy（R2 授權、綁卡） |
 | M12 正式視覺 | M12 | 新增兩個候選主題檔（`src/styles/themes/candidate-a-clear.css` 清爽藍綠、`candidate-c-retro.css` 台式復古），只換顏色、對比都達標；沒有切換 | Ivy（挑一個或給參考圖） |
+| 檢舉證據檔大小 | M10 /report | Vercel 一次請求約 4.5MB 上限，證據檔改成合計 4MB（spec 原本每個 5MB）；要更大得改成直接傳到儲存空間 | Ivy（夠用就不動） |
+| 管理員 Google 帳號兩步驟驗證 | M10 驗收 | 程式做不到，要 Ivy 自己在 Google 帳號開 | Ivy（開好告訴 Claude Code） |
 | 商品的檢舉記在哪 | M10 | 資料庫檢舉對象只有店家、評論、回覆；商品頁的檢舉記在所屬店家，說明帶商品名 | Ivy（要分開再加資料庫欄位） |
 
 ### 12/14 規格一致性檢查

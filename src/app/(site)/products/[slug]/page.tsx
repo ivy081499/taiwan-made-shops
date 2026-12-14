@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: Props) {
             <ProductShopCard shop={shop} buyHref={safeExternalHref(product.product_url)} price={product.price_twd} />
           </div>
           <div className="order-7">
-            <ReportLink shopSlug={shop.slug} />
+            <ReportLink shopSlug={shop.slug} productSlug={product.slug} />
           </div>
         </div>
       </div>

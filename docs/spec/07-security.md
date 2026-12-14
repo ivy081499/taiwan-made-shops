@@ -23,7 +23,7 @@
 | 攻擊 | 防法 | 費用 |
 | --- | --- | --- |
 | 大量流量（DDoS） | Vercel 內建防護；Vercel Firewall 自訂規則（免費方案可用）擋異常 IP 與路徑 | NT$0 |
-| 機器人、灌水、垃圾訊息 | 註冊後第一次發文、寫評論、新增店家、匿名檢舉、上傳都要過 Cloudflare Turnstile；middleware 依 IP 限速，資料庫依帳號限速（每天 10 則評論、5 家新店、10 個連結） | NT$0 |
+| 機器人、灌水、垃圾訊息 | 註冊後第一次發文、寫評論、新增店家、匿名檢舉、上傳都要過 Cloudflare Turnstile；伺服器依 IP 限速（`hit_rate_limit()`，次數記在 `rate_limit_hits`，只存 IP 雜湊、2 天後清掉），資料庫依帳號限速（每天 10 則評論、5 家新店、10 個連結） | NT$0 |
 | SQL 注入 | 只用 supabase-js 與 RPC 的參數化查詢，程式裡不准用字串組 SQL；`search_shops` 已處理 `like` 跳脫 | NT$0 |
 | XSS、CSRF | CSP、純文字輸出、SameSite cookie、Server Action Origin 檢查 | NT$0 |
 | 帳號攻擊 | 只用 Google、LINE 登入，不存密碼；管理員開兩步驟驗證 | NT$0 |
@@ -38,7 +38,7 @@
 ### 個資
 
 - 只收必要資料：登入帳號、暱稱。不收真實姓名、電話、生日，**不收身分證件影像**。
-- 公開頁面只顯示暱稱，Email 永遠不公開（用 `public_profiles` view）；後台要按「顯示聯絡信箱」才看得到，並記一筆處理紀錄。
+- 公開頁面只顯示暱稱，Email 永遠不公開（用 `public_profiles` view）；後台要按「顯示聯絡信箱」才看得到，並記一筆處理紀錄（`reveal_email`）。
 - `/me` 提供「刪除帳號」與「下載我的資料」（JSON：個人資料、評論、新增的店家）。刪除帳號時評論先「一併隱藏」，律師確認條款後再調整。
 - 隱私權頁寫清楚收集什麼、用途、保存多久、怎麼刪除，由 Ivy 依律師意見定稿（待定）。
 

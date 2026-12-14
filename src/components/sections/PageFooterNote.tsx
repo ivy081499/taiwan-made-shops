@@ -12,15 +12,15 @@ export function ReviewsComing({ title, body }: ReviewsComingProps) {
   );
 }
 
-export type ReportLinkProps = { shopSlug: string };
+export type ReportLinkProps = { shopSlug: string; productSlug?: string };
 
-// 底部小字「資料有誤？檢舉或更正」→ /report?shop=slug
-export function ReportLink({ shopSlug }: ReportLinkProps) {
+// 底部小字「資料有誤？檢舉或更正」→ /report?shop=slug（商品頁再帶 product=slug，檢舉記在所屬店家）
+export function ReportLink({ shopSlug, productSlug }: ReportLinkProps) {
   return (
     <p className="text-sm text-text-muted">
       資料有誤？
       <Link
-        href={`/report?shop=${encodeURIComponent(shopSlug)}`}
+        href={`/report?shop=${encodeURIComponent(shopSlug)}${productSlug ? `&product=${encodeURIComponent(productSlug)}` : ""}`}
         className="inline-flex min-h-11 items-center text-primary-strong underline underline-offset-4"
       >
         檢舉或更正

@@ -23,6 +23,7 @@ SQL 的正本在 repo 的 `docs/sql/`，本文件不貼原文。四個檔依階�
 | `media_uploads` | 0002 | R2 上傳紀錄，伺服器寫，證明檔案真的傳上去了 |
 | `shop_stats`、`product_stats`（view） | 0002 | 好評數、負評數、5～1 星各幾則、平均星等、回報「和標示一樣」的比例 |
 | `reports`、`moderation_actions` | 0002 | 檢舉、處理紀錄（只能新增） |
+| `rate_limit_hits` | 0002 | 依 IP 限速的次數（只存雜湊，伺服器寫、管理員讀） |
 | `shop_claims`、`shop_replies` | 0003 | 認領申請（文件或社群驗證碼）、店家回覆 |
 | `shop_badges` | 0003 | 驗證徽章（種類待定），狀態 pending／active／rejected／revoked |
 | `material_sources` | 0004 | 店家標示商品或原料來自哪個製造商，要對方確認 |
