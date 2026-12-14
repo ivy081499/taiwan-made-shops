@@ -423,7 +423,7 @@ create table public.moderation_actions (
                   'hide_review', 'unhide_review', 'remove_review', 'request_evidence',
                   'hide_reply', 'remove_reply', 'ban_user', 'unban_user',
                   'hide_product', 'unhide_product', 'edit_product', 'confirm_link', 'remove_link',
-                  'reveal_email', 'resolve_report', 'approve_claim', 'reject_claim')),
+                  'reveal_email', 'resolve_report', 'approve_claim', 'reject_claim', 'revoke_claim')),
   target_table text not null,
   target_id    uuid not null,
   report_id    uuid references public.reports (id) on delete set null,

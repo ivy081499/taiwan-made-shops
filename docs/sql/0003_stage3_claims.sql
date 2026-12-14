@@ -169,6 +169,29 @@ end;
 $$;
 revoke execute on function public.review_claim(uuid, boolean, text) from anon;
 
+-- 撤銷認領（帳號換人經營，或別人證明才是真正的店家）：取消認證與綁定；確認方式是認領的一併取消
+create or replace function public.revoke_claim(p_shop_id uuid, p_note text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_owner uuid;
+begin
+  if not public.is_admin() then raise exception 'forbidden'; end if;
+  if coalesce(trim(p_note), '') = '' then raise exception 'note_required'; end if;
+  select verified_owner_id into v_owner from shops where id = p_shop_id and is_verified;
+  if not found then raise exception 'target_not_found'; end if;
+  update shops set is_verified = false, verified_owner_id = null,
+         confirmed_via = case when confirmed_via = 'claim' then null else confirmed_via end,
+         confirmed_at  = case when confirmed_via = 'claim' then null else confirmed_at end
+   where id = p_shop_id;
+  -- 這個帳號沒有其他認證中的店，就改回一般會員
+  update profiles set role = 'user'
+   where id = v_owner and role = 'shop'
+     and not exists (select 1 from shops where verified_owner_id = v_owner and is_verified);
+  insert into moderation_actions (actor_id, action, target_table, target_id, note)
+  values (auth.uid(), 'revoke_claim', 'shops', p_shop_id, p_note);
+end;
+$$;
+revoke execute on function public.revoke_claim(uuid, text) from anon;
+
 -- 回覆的隱藏與移除
 create or replace function public.moderate_reply(p_action text, p_reply_id uuid, p_note text, p_report_id uuid default null)
 returns void language plpgsql security definer set search_path = public as $$

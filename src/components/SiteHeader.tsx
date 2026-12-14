@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { COPY } from "@/lib/copy";
+import { HeaderAccount } from "./HeaderAccount";
 import { SITE_NAME } from "@/lib/site";
 
 // 「建議店家」階段 2 起連到 /shops/new（spec/02-pages.md 導覽列）
@@ -35,16 +36,20 @@ export function SiteHeader() {
           />
         </form>
 
-        <nav aria-label="主選單" className="hidden gap-1 text-sm lg:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={linkClass}>
-              {n.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="主選單" className="flex gap-1 text-sm">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} className={linkClass}>
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <HeaderAccount />
+        </div>
 
         {/* 手機：放大鏡 → /search；選單用 <details>，不需要 JavaScript */}
         <div className="flex items-center gap-1 lg:hidden">
+          <HeaderAccount />
           <Link href="/search" aria-label="前往搜尋" className="inline-flex size-11 items-center justify-center rounded-md text-text hover:bg-surface-muted">
             <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="7" />

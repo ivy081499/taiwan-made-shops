@@ -25,7 +25,7 @@ test("登入頁沒有 serious 以上的無障礙問題", async ({ page }) => {
   expect(bad.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });
 
-for (const path of ["/me", "/me/export", "/onboarding", "/shops/new"]) {
+for (const path of ["/me", "/me/export", "/onboarding", "/shops/new", "/dashboard", "/shops/sample-towel/claim"]) {
   test(`未登入開 ${path} 導去 /login 並帶 next`, async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login(\?|$)/);
@@ -59,4 +59,10 @@ test("未登入開寫評論頁導去 /login，next 帶回原頁", async ({ page 
   await page.goto("/shops/sample-towel/review");
   await expect(page).toHaveURL(/\/login\?/);
   expect(new URL(page.url()).searchParams.get("next")).toBe("/shops/sample-towel/review");
+});
+
+test("頁首沒登入時有「登入」；店家頁有認領連結", async ({ page }) => {
+  await page.goto("/shops/sample-towel");
+  await expect(page.getByRole("link", { name: "登入" }).first()).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: "認領這家店" })).toHaveAttribute("href", "/shops/sample-towel/claim");
 });

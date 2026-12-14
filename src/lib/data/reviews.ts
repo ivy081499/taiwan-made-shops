@@ -17,6 +17,7 @@ export type PublicReview = {
   created_at: string;
   author: string;
   productName: string | null;
+  reply: string | null;
 };
 
 export type ReviewStats = {
@@ -31,21 +32,25 @@ const EMPTY_STATS: ReviewStats = { counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, tot
 const COLS = "id, quality_score, reported_origin, body, purchase_note, conflict_of_interest, product_id, edited_at, created_at, user_id";
 const MAX_SHOWN = 100;
 
-async function withNames(rows: (Omit<PublicReview, "author" | "productName"> & { user_id: string })[]): Promise<PublicReview[]> {
+async function withNames(rows: (Omit<PublicReview, "author" | "productName" | "reply"> & { user_id: string })[]): Promise<PublicReview[]> {
   const sb = createAnonClient();
   if (!sb || rows.length === 0) return [];
   const userIds = [...new Set(rows.map((r) => r.user_id))];
   const productIds = [...new Set(rows.map((r) => r.product_id).filter((x): x is string => Boolean(x)))];
-  const [people, products] = await Promise.all([
+  const [people, products, replies] = await Promise.all([
     sb.from("public_profiles").select("id, display_name").in("id", userIds),
     productIds.length ? sb.from("products").select("id, name").in("id", productIds) : Promise.resolve({ data: [] }),
+    // 店家回覆是階段 3（0003）；資料表還沒建時讀不到就當沒有
+    sb.from("shop_replies").select("review_id, body").in("review_id", rows.map((r) => r.id)).eq("status", "published"),
   ]);
+  const replyBy = new Map(((replies.data ?? []) as { review_id: string; body: string }[]).map((r) => [r.review_id, r.body]));
   const names = new Map(((people.data ?? []) as { id: string; display_name: string }[]).map((p) => [p.id, p.display_name]));
   const pnames = new Map(((products.data ?? []) as { id: string; name: string }[]).map((p) => [p.id, p.name]));
   return rows.map(({ user_id, ...r }) => ({
     ...r,
     author: names.get(user_id) ?? "已刪除的會員",
     productName: r.product_id ? (pnames.get(r.product_id) ?? null) : null,
+    reply: replyBy.get(r.id) ?? null,
   }));
 }
 

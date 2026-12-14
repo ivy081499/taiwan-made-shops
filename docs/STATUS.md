@@ -20,7 +20,8 @@
 | M8 評論與照片影片 | 文字評論、星等分區、評論區完成；照片影片要 R2 授權，需要證據的回報先擋下並說明 | main（PR #22） |
 | M9 路人新增店家 | 完成（本機與 e2e 冒煙）；真的寫入等 Supabase | main（PR #19） |
 | M10 檢舉與後台 | 完成（本機、資料庫規則測試、e2e 冒煙）；真的操作等 Supabase；管理員 Google 兩步驟驗證要 Ivy 開 | main（PR #20） |
-| M11、M13 | 未開始（只需本機放 migration，db push 等 Supabase） | — |
+| M11 認領、回覆、店家後台 | 完成（本機、資料庫規則測試、e2e 冒煙）；0003 已放進 migrations，db push 等 Supabase；頁首補上登入與帳號選單 | main（PR #23） |
+| M13 原料與製造來源 | 未開始（只需本機放 migration，db push 等 Supabase） | — |
 | M12 視覺 | 等 Ivy 選風格。main 有兩個候選檔；分支 `m12-visual` 有另一組三套候選（未合併） | main、`m12-visual` |
 | M14 徽章 | 待定，不做 | — |
 
@@ -62,4 +63,4 @@
 
 ## 下一步
 
-M11（認領、店家回覆、店家後台）→ M13 → M8 的照片影片（等 R2）。每次合併前稽核並記到 `docs/review-log.md`。
+M13 → M8 的照片影片（等 R2）→ M6 部署（等 Vercel）。每次合併前稽核並記到 `docs/review-log.md`。

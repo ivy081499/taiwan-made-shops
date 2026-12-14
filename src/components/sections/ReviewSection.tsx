@@ -27,6 +27,12 @@ function ReviewItem({ r, showProduct }: { r: PublicReview; showProduct?: boolean
       <p className="whitespace-pre-wrap break-words">{r.body}</p>
       {r.purchase_note && <p className="text-sm text-text-muted">{r.purchase_note}</p>}
       {r.conflict_of_interest && <p className="text-sm text-text-muted">利害關係：{r.conflict_of_interest}</p>}
+      {r.reply && (
+        <div className="ml-4 border-l-2 border-border pl-3">
+          <p className="text-sm font-medium">{C.shopReply}</p>
+          <p className="whitespace-pre-wrap break-words text-sm">{r.reply}</p>
+        </div>
+      )}
       <p>
         <Link href={`/report?review=${r.id}`} className="inline-flex min-h-11 items-center text-sm text-text-muted underline">
           {C.report}
