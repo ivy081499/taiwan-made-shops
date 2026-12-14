@@ -44,10 +44,12 @@ const GCIS_URL = "https://data.gcis.nat.gov.tw/od/data/api/5F64D864-61CB-4D0D-8A
 type Args = { dryRun: boolean; write: boolean; offline: boolean; validOnly: boolean; fetchCompany: boolean; companyLimit: number };
 
 function parseArgs(argv: string[]): Args {
-  const a: Args = { dryRun: false, write: false, offline: false, validOnly: false, fetchCompany: false, companyLimit: 1000 };
+  // 預設只匯有效標章（12/15 決策：以免費為主，資料量要在 Supabase Free 500MB 內）；--all 只給 dry-run 估算用
+  const a: Args = { dryRun: false, write: false, offline: false, validOnly: true, fetchCompany: false, companyLimit: 1000 };
   for (const s of argv) {
     if (s === "--dry-run") a.dryRun = true;
     else if (s === "--valid-only") a.validOnly = true;
+    else if (s === "--all") a.validOnly = false;
     else if (s === "--write") a.write = true;
     else if (s === "--offline") a.offline = true;
     else if (s === "--fetch-company") a.fetchCompany = true;
@@ -55,6 +57,7 @@ function parseArgs(argv: string[]): Args {
     else throw new Error(`看不懂的參數：${s}`);
   }
   if (a.dryRun === a.write) throw new Error("請指定 --dry-run（只產報表）或 --write（正式寫入）其中一個");
+  if (a.write && !a.validOnly) throw new Error("--all 會超出 Supabase 免費額度，只能配 --dry-run 估算（12/15 決策：以免費為主）");
   return a;
 }
 

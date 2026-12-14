@@ -50,3 +50,7 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 | 對象 | commit | 結果 | 備註 |
 | --- | --- | --- | --- |
 | 分支 claude/open-reviews-search | PR #26 | 通過（check:spec、check:tokens、lint、typecheck、test 259、build、e2e 114） | 開工前一致性檢查：新需求和 12/11 的登入才能評、一帳號一店一評、必附證據、星等分區衝突，已照 Ivy 12/15 指示改 DECISIONS 與規格並清掉舊說法。稽核：前端不能寫評論也讀不到 IP 雜湊（資料庫測試）；每則過 Turnstile、同 IP 每小時 5 則；照片影片看檔頭判斷、合計 4MB；移除評論時刪檔；隱私權頁改成照片不去 EXIF 的實話 |
+
+## 12/15 第 6 輪：以免費為主
+- 政府資料改成預設只匯有效標章（約 3.1 萬筆、611 家），正式寫入全部會被擋；DECISIONS 新增「整個專案以免費為主」並取代 12/14 全部匯入。
+- 檢查：check:spec、lint、typecheck、test 259 通過；`--write --all` 確認被擋。
