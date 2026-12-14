@@ -45,7 +45,7 @@ export async function getOverview(sb: AuthClient): Promise<Overview> {
   const nowIso = new Date().toISOString();
   const head = { count: "exact" as const, head: true };
 
-  const [unconfirmed, autoHidden, openReports, dueSoon, awaiting, overdue, todayReviews, todayReports, todayUploads, limited, bursts, claims] =
+  const [unconfirmed, autoHidden, openReports, dueSoon, awaiting, overdue, todayReviews, todayReports, todayUploads, limited, bursts, claims, materials] =
     await Promise.all([
       sb.from("shops").select("id", head).eq("status", "published").is("confirmed_via", null),
       sb.from("shops").select("id, name, slug").eq("status", "hidden").eq("status_reason", AUTO_HIDE_REASON).limit(20),
@@ -59,6 +59,7 @@ export async function getOverview(sb: AuthClient): Promise<Overview> {
       sb.from("rate_limit_hits").select("id", head).eq("blocked", true).gte("created_at", today),
       getReviewBursts(sb),
       sb.from("shop_claims").select("id", head).eq("status", "pending"),
+      sb.from("material_sources").select("id", head).is("supplier_shop_id", null).eq("status", "pending"),
     ]);
 
   const hidden = (autoHidden.data ?? []) as { id: string; name: string; slug: string }[];
@@ -69,6 +70,7 @@ export async function getOverview(sb: AuthClient): Promise<Overview> {
     { key: "dueSoon", label: "2 天內到期的檢舉", value: n(dueSoon), href: "/admin/reports", alert: n(dueSoon) > 0 },
     { key: "awaiting", label: "等補證據的評論", value: n(awaiting), href: "/admin/reviews?status=awaiting", alert: n(overdue) > 0 },
     { key: "claims", label: "待審認領", value: n(claims), href: "/admin/claims", alert: false },
+    { key: "materials", label: "待確認的原料來源", value: n(materials), href: "/admin/materials", alert: false },
     { key: "bursts", label: "評論暴增的店家", value: bursts.length, href: "/admin/reviews", alert: bursts.length > 0 },
   ];
   const today3 = [
