@@ -356,7 +356,8 @@ async function writeToDb(
 
   // 5. 依標章更新可信度
   const { data: n, error } = await sb.rpc("sync_shop_verification");
-  if (error) throw new Error(`sync_shop_verification 失敗：${error.message}`);
+  // 全部匯入時資料多，經 API 呼叫會超過 8 秒上限；資料已寫入，改用 CLI 直接跑（見 README）
+  if (error) throw new Error(`sync_shop_verification 失敗：${error.message}。資料已寫入，請改跑：npx supabase db query --remote --yes "set statement_timeout='15min'; select public.sync_shop_verification();"`);
   console.log(`sync_shop_verification 更新 ${n} 家`);
   return { makers: existingMakers, products: existingProducts, certs: certs.filter((c) => certByKey.has(certKey(c))).length };
 }

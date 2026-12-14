@@ -108,7 +108,7 @@ export const COPY: Copy = {
     submit: "搜尋",
     reset: "清除全部",
     totalShops: (n) => `共 ${n} 家`,
-    totalProducts: (n) => `共 ${n} 件`,
+    totalProducts: (n) => (n >= 1000 ? "共 1000 件以上" : `共 ${n} 件`),
     emptyTitle: "找不到符合的店家。",
     emptyBody: "試試少選幾個條件",
     errorTitle: "載入失敗，請稍後再試。",
