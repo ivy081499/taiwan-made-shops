@@ -102,7 +102,7 @@ export function CommunityReviewForm({ shop, categories }: Props) {
         )}
       </div>
 
-      <Turnstile />
+      <Turnstile resetKey={state} />
 
       <div>
         <Button type="submit" loading={pending}>

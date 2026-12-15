@@ -6,7 +6,7 @@
 
 ## 一句話
 
-階段 1 全部頁面、免登入評論、搜尋資料來源篩選、M7 登入、M9 路人新增店家、M10 檢舉與管理後台、M11 認領、M12 視覺、M13 原料來源都在 main；12/15 已上線：Supabase 免費專案 `zhichi-taihuo`（東京，ref `pjauwxpqfurlxhkcflqc`）跑完 0001～0006，政府資料全部匯入（製造商 2,431、商品 245,946、標章 248,387，資料庫 229MB）；Vercel Hobby 部署在 https://zhichi-taihuo.vercel.app 。還沒設：Turnstile（正式環境匿名送出一律擋下）、Google／LINE 登入、Supabase 登入網址、管理員 Email。
+階段 1 全部頁面、免登入評論、搜尋資料來源篩選、M7 登入、M9 路人新增店家、M10 檢舉與管理後台、M11 認領、M12 視覺、M13 原料來源都在 main；12/15 已上線：Supabase 免費專案 `zhichi-taihuo`（東京，ref `pjauwxpqfurlxhkcflqc`）跑完 0001～0006，政府資料全部匯入（製造商 2,431、商品 245,946、標章 248,387，資料庫 229MB）；Vercel Hobby 部署在 https://zhichi-taihuo.vercel.app 。12/15 Turnstile 已設（Cloudflare 小工具 `zhichi-taihuo`，只認 zhichi-taihuo.vercel.app；金鑰只放 Vercel Production）。還沒設：Google／LINE 登入、Supabase 登入網址、管理員 Email。
 
 ## 里程碑
 
@@ -53,7 +53,6 @@
 - 照片影片：以免費為主，先用 Supabase 私人桶，不開 R2（要綁卡）
 - GitHub workflow 權限：CI 設定檔還放在 `.github/pending/`
 - Google／LINE 登入設定；管理員 Google 帳號開兩步驟驗證
-- Turnstile 金鑰（沒設時正式環境的新增店家與匿名檢舉一律擋下）
 
 ## 已知問題
 
@@ -64,4 +63,4 @@
 
 ## 下一步
 
-Turnstile 金鑰（讓路人能送出評論與店家）→ Supabase 登入網址 → Google／LINE 登入。每次合併前稽核並記到 `docs/review-log.md`。
+Supabase 登入網址 → Google／LINE 登入。每次合併前稽核並記到 `docs/review-log.md`。

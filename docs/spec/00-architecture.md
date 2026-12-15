@@ -7,10 +7,10 @@
 | 框架 | Next.js 15（App Router、TypeScript strict） | 骨架是 15.5，React 19 |
 | 樣式 | Tailwind CSS 4 | 顏色、字體集中在 design tokens（見 `spec/06-design.md`） |
 | 資料庫、登入、私人文件 | Supabase（Postgres、Auth、Storage 私人桶） | 用 `@supabase/ssr` 分 server／browser client |
-| 照片與影片 | Cloudflare R2 | 伺服器發預簽網址，見 `spec/04-media.md` |
+| 照片與影片 | 評論照片影片：Supabase 私人桶（12/15）；商品圖：Cloudflare R2（開通後） | 見 `spec/04-media.md` |
 | 部署 | Vercel | 接 GitHub，push 到 main 自動部署；先用 `zhichi-taihuo.vercel.app` |
 | 地圖（選配） | Google 地圖連結（免費）＋ Maps Embed 嵌入（選配，免費但要金鑰） | 免費；階段 1 不做 |
-| 防機器人 | Cloudflare Turnstile | 免費；用在第一次發文、上傳、新增店家、匿名檢舉 |
+| 防機器人 | Cloudflare Turnstile | 免費；用在每一則評論（免登入）、新增店家、匿名檢舉 |
 | 測試 | Vitest（邏輯）、Playwright（頁面冒煙測試） | 新增 |
 
 目前的進度與每個里程碑在哪個分支，看 `docs/STATUS.md`；這裡只寫架構。

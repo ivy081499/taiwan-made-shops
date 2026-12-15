@@ -102,7 +102,7 @@ export function ReportForm({ target, signedIn }: { target: ReportTarget; signedI
             error={err.reporterEmail}
           />
           {target.type === "shop" && <Checkbox name="isShopOwner" label={C.isShopOwner} />}
-          <Turnstile />
+          <Turnstile resetKey={state} />
         </>
       )}
 

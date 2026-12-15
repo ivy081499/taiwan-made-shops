@@ -13,7 +13,7 @@
 | 輸出 | 使用者文字一律純文字顯示，不用 `dangerouslySetInnerHTML`，不支援 HTML 或 Markdown；外部連結加 `rel="nofollow ugc noopener"` | M5 |
 | 安全標頭 | `next.config` 設 CSP（只允許自己的網域、Supabase、R2 公開網域、Turnstile、Google 地圖嵌入）、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`、`frame-ancestors 'none'` | M1 |
 | Cookie | Supabase session cookie 用 `HttpOnly`、`Secure`、`SameSite=Lax`；Server Action 內建 Origin 檢查不能關 | M7 |
-| 上傳 | 伺服器檢查類型與大小白名單（HEAD 後再確認），不收可執行檔、SVG、HTML；照片去 EXIF GPS；私人文件用私人桶與 5 分鐘簽名網址 | M8 |
+| 上傳 | 伺服器檢查類型與大小白名單（看檔頭），不收可執行檔、SVG、HTML；評論照片先不去 EXIF、表單提醒（R2 開通改瀏覽器直傳時再去，見 `spec/04-media.md`）；私人文件用私人桶與簽名網址 | M8 |
 | 管理員 | 管理員帳號的 Google 帳號要開兩步驟驗證；`/admin` 由 middleware 與 RLS 雙重擋，不是管理員回 404；每個動作寫 `moderation_actions` | M10 |
 | 套件 | CI 跑 `npm audit --audit-level=high`，有 high 以上不能合併 | M1 |
 | 可攜性 | 不用 Vercel 專屬 API（KV、Blob、Edge Config、圖片最佳化），之後可以搬到 Cloudflare 等主機 | 全程 |
@@ -29,7 +29,7 @@
 | 帳號攻擊 | 只用 Google、LINE 登入，不存密碼；管理員開兩步驟驗證 | NT$0 |
 | 洗評、惡意負評 | 評論不用登入，靠 Turnstile 加 IP 限速擋；評論只能由伺服器寫入（前端沒有寫入權限）；同一家店 1 小時內新評論超過 10 則，就在後台標「評論暴增」給管理員看（不自動刪）；任何人可檢舉 | NT$0 |
 | 釣魚連結 | 社群連結限 https 與官方網域；路人提供的官網類連結確認前不公開 | NT$0 |
-| 上傳濫用 | 只能用登入後拿到的 5 分鐘預簽網址上傳；每人每天照片 30 個、影片 5 支；伺服器檢查類型大小 | NT$0 |
+| 上傳濫用 | 評論照片影片由伺服器過 Turnstile 與 IP 限速後才上傳（每則最多 3 個、合計 4MB）；商品圖（R2 開通後）用登入後的 5 分鐘預簽網址；伺服器檢查類型大小 | NT$0 |
 | 費用攻擊 | Vercel Hobby 與 Supabase Free 超量會停用，不會自動扣款；R2 超過免費額度才收費（每 GB 每月 US$0.015 ≈ NT$0.5），Ivy 要在 Cloudflare 開帳單提醒（例如超過 US$1 ≈ NT$32 就寄信） | NT$0 |
 | 異常偵測 | 後台總覽顯示：今天評論數、檢舉數、被限速次數；突然暴增時標紅。Vercel 與 Supabase 內建的用量通知要開 | NT$0 |
 

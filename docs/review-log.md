@@ -64,3 +64,9 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 - 實測訪客搜尋商品 18～106 秒超時。原因：讀取規則每列重算 is_admin()；讀取規則底下 ilike 不能用索引；SQL 函式通用計畫無法用排序索引；count(*) over () 數完全部。
 - 0006：讀取規則包 (select …)、補時間與可信度排序索引、search_products 改 plpgsql 動態 SQL＋security definer（只回已上架 id）、總數最多 1000。實測常見查詢 0.2～0.4 秒，1 個字冷門詞 1.5～2 秒。
 - 線上資料庫的 search_products 已手動換成 0006 最終版（migration 紀錄是 0006 初版，內容以檔案為準）。
+
+## 12/15 第 9 輪：Turnstile 上線（PR #30）
+- 開工前一致性檢查：架構與資安規格還寫照片走 R2 預簽、登入才能上傳、照片去 EXIF，和 12/15 決策衝突，已改並記在 10-pending。
+- 用 Cloudflare CLI 授權建 Turnstile 小工具（免費，只認正式網域）；金鑰只進 Vercel Production，沒進 Git；用驗證服務確認 secret 有效。
+- 稽核：舊元件靠自動掃描，站內換頁回到表單不會出現、送出失敗後舊驗證不能再用；改成明確渲染並在送出後重設。
+- 檢查：lint、typecheck、test 通過。
