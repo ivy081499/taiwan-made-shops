@@ -6,7 +6,7 @@
 
 ## 一句話
 
-階段 1 全部頁面、免登入評論、搜尋資料來源篩選、M7 登入、M9 路人新增店家、M10 檢舉與管理後台、M11 認領、M12 視覺、M13 原料來源都在 main；12/15 已上線：Supabase 免費專案 `zhichi-taihuo`（東京，ref `pjauwxpqfurlxhkcflqc`）跑完 0001～0006，政府資料全部匯入（製造商 2,431、商品 245,946、標章 248,387，資料庫 229MB）；Vercel Hobby 部署在 https://zhichi-taihuo.vercel.app 。12/15 Turnstile 已設（Cloudflare 小工具 `zhichi-taihuo`，只認 zhichi-taihuo.vercel.app；金鑰只放 Vercel Production）。還沒設：Google／LINE 登入、Supabase 登入網址、管理員 Email。
+階段 1 全部頁面、免登入評論、搜尋資料來源篩選、M7 登入、M9 路人新增店家、M10 檢舉與管理後台、M11 認領、M12 視覺、M13 原料來源都在 main；12/15 已上線：Supabase 免費專案 `zhichi-taihuo`（東京，ref `pjauwxpqfurlxhkcflqc`）跑完 0001～0006，政府資料全部匯入（製造商 2,431、商品 245,946、標章 248,387，資料庫 229MB）；Vercel Hobby 部署在 https://zhichi-taihuo.vercel.app 。12/15 Turnstile 已設（Cloudflare 小工具 `zhichi-taihuo`，只認 zhichi-taihuo.vercel.app；金鑰只放 Vercel Production）。12/15 Google 與 LINE（`custom:line`）登入已接上：Ivy 在 Supabase 填金鑰，Supabase 登入網址已設，Vercel `AUTH_PROVIDERS=google,line`；正式網站按鈕實測會導到 Google、LINE 登入頁。還沒做：Ivy 本人登入一次走完、Google 應用程式發布、管理員帳號（Ivy 登入後設）。
 
 ## 里程碑
 
@@ -52,7 +52,7 @@
 
 - 照片影片：以免費為主，先用 Supabase 私人桶，不開 R2（要綁卡）
 - GitHub workflow 權限：CI 設定檔還放在 `.github/pending/`
-- Google／LINE 登入設定；管理員 Google 帳號開兩步驟驗證
+- Google 應用程式按「發布」；本人登入一次；管理員 Google 帳號開兩步驟驗證
 
 ## 已知問題
 
@@ -63,4 +63,4 @@
 
 ## 下一步
 
-Supabase 登入網址 → Google／LINE 登入。每次合併前稽核並記到 `docs/review-log.md`。
+Ivy 登入一次 → 設管理員 → 實測新增店家。每次合併前稽核並記到 `docs/review-log.md`。
