@@ -155,7 +155,7 @@ export function NewShopForm({ categories }: { categories: { value: string; label
       <Textarea name="originNote" label={C.originNote} hint={C.originNoteHint} maxLength={500} rows={3} error={err.originNote} />
       <Input name="evidenceUrl" label={C.evidenceUrl} type="url" inputMode="url" placeholder="https://" error={err.evidenceUrl} />
 
-      <Turnstile />
+      <Turnstile resetKey={state} />
 
       {state.similar && state.similar.length > 0 && (
         <section role="alert" aria-labelledby="similar-title" className="flex flex-col gap-2 rounded-md border border-warning bg-warning-surface p-3">
