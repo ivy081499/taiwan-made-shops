@@ -30,12 +30,13 @@ export async function getPublishedProductSlugs(): Promise<SitemapEntry[]> {
       updated_at: p.created_at,
     }));
   }
-  // RLS 已擋掉所屬店家沒上架的商品
+  // RLS 已擋掉所屬店家沒上架的商品。
+  // 依 created_at 排：有 0006 的 products_published_newest 索引；依 updated_at 排 24 萬筆會超過匿名 3 秒上限、build 失敗
   const { data, error } = await supabase
     .from("products")
     .select("slug, updated_at")
     .eq("status", "published")
-    .order("updated_at", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(LIMIT);
   if (error) throw error;
   return (data ?? []) as SitemapEntry[];
