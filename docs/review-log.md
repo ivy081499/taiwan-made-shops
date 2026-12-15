@@ -70,3 +70,7 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 - 用 Cloudflare CLI 授權建 Turnstile 小工具（免費，只認正式網域）；金鑰只進 Vercel Production，沒進 Git；用驗證服務確認 secret 有效。
 - 稽核：舊元件靠自動掃描，站內換頁回到表單不會出現、送出失敗後舊驗證不能再用；改成明確渲染並在送出後重設。
 - 檢查：lint、typecheck、test 通過。
+
+## 12/15 第 10 輪：sitemap 逾時（PR #31）
+- 部署時 /sitemap.xml 預先產生失敗：商品依 updated_at 排 24 萬筆，超過匿名 3 秒上限。改依 created_at 排（有索引），實測 0.6 秒。
+- 另外注意：Supabase API 一次最多回 1000 列，sitemap 實際只列最新 1000 個商品（原本就是這樣），之後要分多個 sitemap。
