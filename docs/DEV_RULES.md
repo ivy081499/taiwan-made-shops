@@ -30,9 +30,16 @@
 | 資料匯入 | 匯入腳本可重跑（upsert，不重複新增）；匯入前備份；壞了就用備份還原，或刪掉 `data_sources` 只有 `gov_mit` 的資料後重跑 | 匯入前先 `--dry-run` 看報表 |
 | 使用者資料（評論、店家、檢舉） | 只能靠備份還原，所以動到這些資料前一定先備份 | 備份檔先列內容確認不是空的 |
 
-## 4. 測試：通過才算完成
+## 4. 測試：交付前必須自己實測＋E2E 通過（12/16）
 
-`npm run check:spec`、`npm run lint`、`npm run typecheck`、`npm test`、`npm run build`，加上 e2e（範例資料：把 Supabase 環境變數設成空的再跑，用不同 PORT，避免撞到正在跑的開發伺服器）。改到畫面就自己開頁面看過（電腦版和手機寬度都看）。
+**不准把沒測過的東西交給 Ivy 測。** 交付（叫 Ivy 看、或說「改好了」）之前，下面全部要過：
+
+1. `npm run check:spec`、`npm run lint`、`npm run typecheck`、`npm test`、`npm run build`。
+2. 全部 e2e：`NEXT_PUBLIC_SUPABASE_URL= NEXT_PUBLIC_SUPABASE_ANON_KEY= SUPABASE_SERVICE_ROLE_KEY= SUPABASE_URL= npx playwright test --trace off`（範例資料；e2e 用自己的 `.next-e2e` 和 PORT 3100，不會弄壞本機開著的網站）。
+3. 新功能或修 bug 要**先寫 e2e 重現**，再修到通過；互動類（勾選、送出、上一頁、清除、手機面板）每種操作都要有一項。
+4. 全站巡檢：`node scripts/smoke-live.mjs`（真資料、只瀏覽不寫入，電腦版與手機各跑一輪），全過。
+5. 改到畫面就自己用瀏覽器實際操作一次，電腦版和手機寬度都看，確認畫面狀態和資料一致。
+6. 在 `docs/review-log.md` 記「測了哪些、通過幾項」。失敗的項目寫原因，偶發失敗要重跑確認。
 
 ## 5. 分工隔離
 
