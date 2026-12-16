@@ -88,3 +88,26 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 - 新增 `tests/e2e/filters.spec.ts`（11 項：勾、取消、多選、重新整理、上一頁下一頁、清除、移除單一條件、單選、下拉、排序、關鍵字、連點、焦點與捲動、展開收合、商品模式、手機面板）連跑 3 次全過；全部 e2e 127 項通過（首頁 Tab 測試第一次啟動偶發失敗一次，重跑過）。
 - 新增 `scripts/smoke-live.mjs` 全站巡檢（真資料、只瀏覽）：電腦版與手機各 17 項，34／34 通過。
 - 退回方法：`git revert` 這輪 commit；不動資料庫。
+
+## 12/16 第 13 輪：資料庫備份與還原演練
+- Ivy 同意安裝 Postgres 17（`~/tools/pg`），但套件沒有 `pg_dump`，Supabase CLI 匯出要 Docker（沒有），改寫 `scripts/backup.mjs`：唯讀交易、逐表 COPY 成 gzip CSV＋manifest＋函式定義＋migrations。
+- 第一次正式備份 `zhichi-taihuo-20261216-1516`（25MB），放 Google 雲端「支持台貨-資料庫備份」。
+- `scripts/restore-test.mjs` 在本機暫存資料庫還原：20 項（各表筆數、搜尋函式）全過。過程中發現逐表 TRUNCATE CASCADE 會清掉先寫入的表，改成先一次清空再寫入。
+- 退回方法：工具只讀正式庫、不寫入；刪掉兩支腳本和 pg 開發套件即可退回。
+
+## 12/16 第 14 輪：檢舉完成頁「回到店家頁」（BACKLOG #16）
+- 檢舉與評論完成畫面改用同一張卡片；檢舉評論時回到該則評論所在的店家頁，評論沒對到店家就只給回首頁。
+- 檢查：單元 264、e2e 127、build 通過；本機真資料開檢舉頁 PC／手機正常（沒按真的送出，避免寫進正式資料）。
+- 退回方法：`git revert` 該 commit；不動資料庫。
+
+## 12/16 第 15 輪：網站建議（BACKLOG #9）
+- 規劃在 `docs/plans/20261216-site-feedback.md`；migration 0007（資料表＋私人桶＋只給管理員的權限，檔尾附還原 SQL）。
+- Codex（GPT）中途接手過一段：補了後台錯誤處理、action 單元測試、e2e、隱私權頁說明、CSP 讓後台能播影片；已逐一看過差異，和規格一致、沒有衝突。
+- 檢查：check:spec、lint、typecheck、單元＋資料庫 282、build、e2e 130 通過（另修一個手機篩選寬度差小數點的偶發失敗）。
+- 沒做：正式資料庫還沒套 0007（要部署時一起套，先備份）；後台頁要 Ivy 登入成管理員後才能實測。
+- 退回方法：`git revert`；資料庫照 0007 檔尾還原 SQL（本機演練過）。
+
+## 12/16 第 16 輪：整理工作副本、規範改成共用
+- 8 個工作副本（tms-addshop、admin、auth、data、pages、review、dev-rules、visual）都沒有未提交改動、分支都已推上 GitHub；前 6 個已在 main，dev-rules 合併進 claude/site-feedback；visual 是 M12 候選主題的 WIP（分支 m12-visual 保留，未合併）。資料夾全部移到垃圾桶並清掉 git 紀錄，現在只剩主程式。
+- 通用規範寫進 `~/Desktop/程式/CLAUDE.md` 開頭（資深工程師標準、環境分開、省用量）；本專案 DEV_RULES 改成只留專屬內容。
+- 退回方法：工作副本可從垃圾桶拿回，或 `git worktree add ../tms-x <分支>` 重建。

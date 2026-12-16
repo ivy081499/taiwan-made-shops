@@ -1,6 +1,6 @@
 # 現況摘要
 
-> 給下一個接手的人：先讀這份，再讀 `docs/DECISIONS.md`、`docs/spec/10-pending.md`。每次合併後更新本檔。
+> 給下一個接手的人：先讀這份，再讀 `docs/DEV_RULES.md`（開發基本規範，每項工作都照做）、`docs/DECISIONS.md`、`docs/spec/10-pending.md`。每次合併後更新本檔。
 
 最後更新：2026-12-15
 

@@ -47,9 +47,9 @@
 
 Supabase Free 沒有時間點還原。規格先寫好，由 Ivy 決定何時開：
 
-- `scripts/backup.sh`：用 `pg_dump` 匯出整個資料庫，用 `age` 加密後存到 R2 的私人桶 `backups/`。
+- `npm run backup`（`scripts/backup.mjs`）：逐表匯出整個資料庫，存到 Ivy 的 Google 雲端「支持台貨-資料庫備份」（12/16 定，細節見 `docs/DEV_RULES.md` 第 2 點）。
 - 執行方式二選一：Ivy 每週在自己電腦手動跑一次（NT$0）；或之後 Ivy 同意時加 GitHub Actions 排程（公開 repo 免費，NT$0）。**Claude Code 不自己設排程。**
-- 照片影片在 R2，不在資料庫備份裡；R2 本身有多份副本。
+- 評論照片影片在 Supabase 私人桶，資料庫備份只含檔案清單、不含檔案本身；檔案備份等有上傳量再定（目前 0 個檔）。
 
 ### 出事時的步驟
 
