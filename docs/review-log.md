@@ -74,3 +74,9 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 ## 12/15 第 10 輪：sitemap 逾時（PR #31）
 - 部署時 /sitemap.xml 預先產生失敗：商品依 updated_at 排 24 萬筆，超過匿名 3 秒上限。改依 created_at 排（有索引），實測 0.6 秒。
 - 另外注意：Supabase API 一次最多回 1000 列，sitemap 實際只列最新 1000 個商品（原本就是這樣），之後要分多個 sitemap。
+
+## 12/16 第 13 輪：資料庫備份與還原演練
+- Ivy 同意安裝 Postgres 17（`~/tools/pg`），但套件沒有 `pg_dump`，Supabase CLI 匯出要 Docker（沒有），改寫 `scripts/backup.mjs`：唯讀交易、逐表 COPY 成 gzip CSV＋manifest＋函式定義＋migrations。
+- 第一次正式備份 `zhichi-taihuo-20261216-1516`（25MB），放 Google 雲端「支持台貨-資料庫備份」。
+- `scripts/restore-test.mjs` 在本機暫存資料庫還原：20 項（各表筆數、搜尋函式）全過。過程中發現逐表 TRUNCATE CASCADE 會清掉先寫入的表，改成先一次清空再寫入。
+- 退回方法：工具只讀正式庫、不寫入；刪掉兩支腳本和 pg 開發套件即可退回。

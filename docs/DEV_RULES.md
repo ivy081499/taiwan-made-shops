@@ -17,12 +17,12 @@
 
 ## 2. 改動前備份
 
-- **動資料庫結構（migration）或匯入／大量改資料之前**，先跑備份（`scripts/backup.sh`，見下方「現況」），把檔名與位置寫進 `docs/review-log.md` 該輪紀錄。
+- **動資料庫結構（migration）或匯入／大量改資料之前**，先跑備份（`npm run backup`），把檔名與位置寫進 `docs/review-log.md` 該輪紀錄。
 - **備份位置（Ivy 12/16 指定）**：Ivy 的 Google 雲端硬碟資料夾「支持台貨-資料庫備份」（https://drive.google.com/drive/folders/1cRXGLDiFW2OBsHeWGBltSFxB0A_foZvY）。Mac 上已用 Google 雲端硬碟桌面版同步，路徑 `~/Library/CloudStorage/GoogleDrive-ivy081499@gmail.com/我的雲端硬碟/支持台貨-資料庫備份/`，檔案放這裡就會上傳。
-- 檔名 `zhichi-taihuo-YYYYMMDD-HHMM.dump`（`pg_dump -Fc`，含結構與資料，`public`、`auth`、`storage` 三個 schema）；同一天多次就多份，不覆蓋舊檔。
+- 每次備份是一個資料夾 `zhichi-taihuo-YYYYMMDD-HHMM/`：`data/` 各表 gzip CSV（`public` 全部表＋`auth.users`、`auth.identities`、`storage.buckets`、`storage.objects`）、`manifest.json`（各表筆數、欄位、migration 版本）、`functions.sql`（線上函式定義）、`migrations/`（結構）。同一天多次就多份，不覆蓋舊的。
 - 備份檔含個資（IP 雜湊、Email），只放上面的雲端資料夾，不進 Git、不放其他地方。
-- **怎麼備份**：`scripts/backup.sh`（用 Postgres 17 的 `pg_dump`，連 Supabase session pooler，密碼讀 `.env.local` 的 `SUPABASE_DB_PASSWORD`，不印出來）。
-- **怎麼還原**：先在本機暫存資料庫用 `pg_restore --list` 和實際還原試一次、比對各表筆數；確定要還原正式庫時先問 Ivy，再用 `pg_restore --clean --if-exists --no-owner` 還原，只還原需要的表優先。
+- **怎麼備份**：`npm run backup`（`scripts/backup.mjs`）。這台 Mac 沒有 Docker、也沒有 `pg_dump`，所以用 Node 逐表 COPY 匯出；連 Supabase session pooler，在唯讀、同一快照的交易裡讀，密碼讀 `.env.local` 的 `SUPABASE_DB_PASSWORD`，不印出來。約 2 分鐘、25MB。
+- **怎麼還原**：先跑還原演練 `npm run restore:test -- <備份資料夾>`（`scripts/restore-test.mjs`）：用 `~/tools/pg` 的 Postgres 17 在暫存資料夾開本機資料庫，套 migrations、寫回各表、逐表比對筆數並試跑搜尋，跑完自動關掉刪掉，不碰正式庫。確定要還原正式庫時**先問 Ivy**，再把需要的表 TRUNCATE 後用 COPY 從 CSV 寫回（只還原需要的表優先）；函式以 `functions.sql` 為準。
 - 只改程式、不碰資料庫的工作不用備份資料庫。
 
 ## 3. Rollback：每項改動都要寫好怎麼退
@@ -69,7 +69,8 @@
 
 ## 其他照舊
 
-- 給 Ivy 看或操作的網頁一律用她平常的預設瀏覽器開（`open <網址>`），不開無痕或另外的瀏覽器。
+- 給 Ivy 看或操作的網頁一律用她平常的預設瀏覽器開，不開無痕或另外的瀏覽器。
+- **開頁一律在背景開（12/16）**：用 `open -g <網址>`，不把瀏覽器切到前面、不打斷 Ivy 手上的工作。只有她真的要看時才開，其他時候在回報裡給網址就好。自測用的無頭瀏覽器不受影響。
 - 先沿用已登入的帳號與 CLI；真的沒登入才請 Ivy，一次講清楚要按哪裡。
 - 不叫 Ivy 把金鑰、密碼貼進對話；能讓她直接填進服務後台就那樣做。
 - 以免費方案為主，要花錢先問。
@@ -79,7 +80,7 @@
 | 項目 | 現況 | 缺什麼 |
 | --- | --- | --- |
 | 程式碼 | 全部在 GitHub（main 與各分支都已推）；正式網站版本打了 tag `prod-20261215-1` | — |
-| 資料庫備份 | Supabase 免費方案沒有自動備份（實查備份清單是空的）；備份位置已定（Google 雲端「支持台貨-資料庫備份」），`scripts/backup.sh` 還沒做 | 這台 Mac 沒有 `pg_dump`；12/16 Ivy 同意備份，但安裝 Postgres 17 工具到 `~/tools/pg` 被 Claude Code 權限檢查擋下兩次，要 Ivy 在權限設定放行安裝指令，或自己裝 Postgres.app |
+| 資料庫備份 | Supabase 免費方案沒有自動備份。12/16 第一次完整備份 `zhichi-taihuo-20261216-1516`（25MB）已在 Google 雲端「支持台貨-資料庫備份」；本機還原演練 20 項全過 | 還沒排程，目前手動跑（見 10-pending） |
 | 資料庫結構 | `supabase/migrations/` 0001～0006 可重建；0006 的 `search_products` 線上是手動換的最終版，內容以檔案為準 | migration 還沒附還原 SQL（之後新增的都要附） |
-| 資料 | 目前只有政府匯入的資料（會員、評論、檢舉、上傳檔都是 0），可用 `npm run import:gov -- --write` 重跑重建，流程在 `scripts/README-gov-import.md` | 有使用者資料後一定要有備份 |
+| 資料 | 目前只有政府匯入的資料（12/16：會員 0、評論 1、檢舉 0、上傳檔 0），可用 `npm run import:gov -- --write` 重跑重建，流程在 `scripts/README-gov-import.md` | 有使用者資料後一定要有備份 |
 | 正式網站 | Vercel 保留歷次部署，可退回上一版 | — |
