@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getSessionUser } from "@/lib/auth/server";
 import { COPY_REPORT } from "@/lib/copy-report";
 import { getProductBySlug } from "@/lib/data/products";
-import { getShopBySlug } from "@/lib/data/shops";
+import { getReviewShopId } from "@/lib/data/community-reviews";
+import { getPublishedShopsByIds, getShopBySlug } from "@/lib/data/shops";
 import { hasSupabase } from "@/lib/supabase/env";
 import { buttonClass } from "@/components/ui/Button";
 import { ReportForm, type ReportTarget } from "./ReportForm";
@@ -19,7 +20,11 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 async function resolveTarget(sp: Record<string, string | string[] | undefined>): Promise<ReportTarget | null> {
   const review = first(sp.review);
-  if (UUID.test(review)) return { type: "review", reviewId: review, label: C.targetReview };
+  if (UUID.test(review)) {
+    const shopId = await getReviewShopId(review);
+    const shop = shopId ? (await getPublishedShopsByIds([shopId])).get(shopId) : undefined;
+    return { type: "review", reviewId: review, shopSlug: shop?.slug ?? null, label: C.targetReview };
+  }
   const shop = await getShopBySlug(first(sp.shop));
   if (!shop) return null;
   const product = first(sp.product) ? await getProductBySlug(first(sp.product)) : null;

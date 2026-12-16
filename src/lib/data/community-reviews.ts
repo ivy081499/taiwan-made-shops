@@ -27,6 +27,14 @@ async function signMedia(rows: CommunityReview[]): Promise<Map<string, string>> 
   }
 }
 
+// 檢舉評論完成後要回到該店：只認已上架評論掛的店，找不到回 null（只給回首頁）
+export async function getReviewShopId(reviewId: string): Promise<string | null> {
+  const sb = createAnonClient();
+  if (!sb) return SAMPLE_COMMUNITY_REVIEWS.find((r) => r.id === reviewId)?.shop_id ?? null;
+  const { data } = await sb.from("community_reviews").select("shop_id").eq("id", reviewId).eq("status", "published").maybeSingle();
+  return (data as { shop_id: string | null } | null)?.shop_id ?? null;
+}
+
 export async function getShopCommunityReviews(shopId: string): Promise<ShownReview[]> {
   const sb = createAnonClient();
   if (!sb) {

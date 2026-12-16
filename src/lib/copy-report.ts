@@ -20,8 +20,9 @@ export const COPY_REPORT = {
   isShopOwner: "我是這家店的經營者",
   submit: "送出檢舉",
   submitting: "送出中…",
+  doneTitle: "檢舉已送出",
   done: "已收到，我們會在 7 個工作天內處理。",
-  backToShop: "回店家頁",
+  backToShop: "回到店家頁",
   backHome: "回首頁",
   errors: {
     unavailable: "網站還沒接上資料庫，請先用 Email 檢舉",

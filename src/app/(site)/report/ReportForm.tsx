@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useActionState } from "react";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { SubmitDone } from "@/components/ui/SubmitDone";
 import { Turnstile } from "@/components/ui/Turnstile";
 import { submitReport, type ReportState } from "@/lib/actions/report";
 import { COPY_REPORT } from "@/lib/copy-report";
@@ -16,29 +16,25 @@ const C = COPY_REPORT;
 
 export type ReportTarget =
   | { type: "shop"; shopSlug: string; productSlug?: string; label: string }
-  | { type: "review"; reviewId: string; label: string };
+  | { type: "review"; reviewId: string; shopSlug: string | null; label: string };
 
 // 欄位順序照 spec/02-pages.md「檢舉與更正」；沒登入才要填姓名、Email、經營者勾選與 Turnstile
 export function ReportForm({ target, signedIn }: { target: ReportTarget; signedIn: boolean }) {
   const [state, action, pending] = useActionState<ReportState, FormData>(submitReport, {});
   const err = state.errors ?? {};
 
+  // 檢舉評論回到店家的評論區；評論沒掛店家時只給回首頁
+  const backHref =
+    target.type === "shop" ? `/shops/${target.shopSlug}` : target.shopSlug ? `/shops/${target.shopSlug}#review-${target.reviewId}` : null;
+
   if (state.ok) {
     return (
-      <div role="status" className="flex flex-col gap-3">
-        <p className="text-lg font-semibold">{C.done}</p>
-        <div>
-          {target.type === "shop" ? (
-            <Link href={`/shops/${target.shopSlug}`} className={buttonClass("secondary")}>
-              {C.backToShop}
-            </Link>
-          ) : (
-            <Link href="/" className={buttonClass("secondary")}>
-              {C.backHome}
-            </Link>
-          )}
-        </div>
-      </div>
+      <SubmitDone
+        title={C.doneTitle}
+        note={C.done}
+        primary={backHref ? { href: backHref, label: C.backToShop } : null}
+        secondary={{ href: "/", label: C.backHome }}
+      />
     );
   }
 

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useActionState } from "react";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
+import { SubmitDone } from "@/components/ui/SubmitDone";
 import { Turnstile } from "@/components/ui/Turnstile";
 import { submitCommunityReview, type CommunityReviewState } from "@/lib/actions/community-reviews";
 import { COPY_COMMUNITY_REVIEW } from "@/lib/copy-community-review";
@@ -22,19 +22,11 @@ export function CommunityReviewForm({ shop, categories }: Props) {
 
   if (state.ok) {
     return (
-      <div role="status" className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-card">
-        <p className="font-heading text-xl font-bold">{C.done}</p>
-        <div className="flex flex-wrap gap-3">
-          {state.shopSlug && (
-            <Link href={`/shops/${state.shopSlug}#reviews-title`} className={buttonClass("primary")}>
-              {C.backToShop}
-            </Link>
-          )}
-          <a href={shop ? `/reviews/new?shop=${shop.slug}` : "/reviews/new"} className={buttonClass("secondary")}>
-            {C.writeAnother}
-          </a>
-        </div>
-      </div>
+      <SubmitDone
+        title={C.done}
+        primary={state.shopSlug ? { href: `/shops/${state.shopSlug}#reviews-title`, label: C.backToShop } : null}
+        secondary={{ href: shop ? `/reviews/new?shop=${shop.slug}` : "/reviews/new", label: C.writeAnother }}
+      />
     );
   }
 
