@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { FeedbackLink } from "./FeedbackLink";
 
 const LINKS = [
   { href: "/about", label: "關於我們" },
@@ -28,6 +29,9 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li>
+              <FeedbackLink className={linkClass} />
+            </li>
             {mailOk && (
               <li>
                 <a href={`mailto:${email}`} className={linkClass}>

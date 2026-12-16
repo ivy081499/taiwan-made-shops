@@ -89,8 +89,8 @@ test("手機篩選是滿版畫面，可關閉", async ({ page, isMobile }) => {
   const sheet = page.getByRole("dialog", { name: "篩選條件" });
   await expect(sheet).toBeVisible();
   const box = await sheet.boundingBox();
-  expect(box?.width).toBe(360);
-  expect(box?.height).toBe(780);
+  expect(Math.round(box?.width ?? 0)).toBe(360); // 滑入動畫可能差小數點
+  expect(Math.round(box?.height ?? 0)).toBe(780);
   await page.getByRole("button", { name: "關閉篩選" }).click();
   await expect(sheet).toBeHidden();
 });

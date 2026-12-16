@@ -41,6 +41,7 @@ Google 用 Supabase 內建的 Google 登入；LINE 用 Supabase 的「自訂 OAu
 | `/admin/badges`（M14） | 徽章申請 | 待定 |
 | `/admin/categories` | 類別 | 新增、改名、排序、停用（停用前提示「有 N 家店用這個類別」） |
 | `/admin/users` | 會員、建議的店家數 | 停權、解除停權 |
+| `/admin/feedback`（12/16） | 網站建議，分頁：未處理、已處理，新的在前；詳情看內容、來源頁、聯絡 Email、照片影片（5 分鐘簽名網址） | 標為已處理、改回未處理、刪除（附件一起刪） |
 | `/admin/log` | `moderation_actions` 全部紀錄 | 只能看 |
 
 規則：

@@ -11,7 +11,7 @@ export default defineConfig({
   ],
   webServer: {
     // 自己的建置資料夾，避免和正在跑的本機網站互相蓋掉
-    command: `NEXT_DIST_DIR=.next-e2e npx next dev -p ${PORT}`,
+    command: `NEXT_DIST_DIR=.next-e2e npx next dev -H 127.0.0.1 -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
     timeout: 120_000,

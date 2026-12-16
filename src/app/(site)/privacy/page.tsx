@@ -9,13 +9,14 @@ export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/privacy") },};
 
 // 草稿內文（spec/07-security.md「個資」；M5 由 Gemini 改寫，正式上線前依律師意見定稿）
-const VERSION = "版本 0.1（草稿）．更新日 2026-12-11";
+const VERSION = "版本 0.2（草稿）．更新日 2026-12-16";
 
 export default function PrivacyPage() {
   return (
     <Article title={COPY.legal.privacyTitle} meta={VERSION} notice={COPY.legal.draftNotice}>
       <section>
         <h2>一、我們收集什麼</h2>
+        <p>送出網站建議時，我們會記錄建議、來源頁面、瀏覽器資訊、雜湊後的 IP，以及你選填的 Email 和附件。這些資料僅供管理員處理建議及防止濫用，不會公開。建議中的照片會移除 EXIF，影片可能保留拍攝位置。</p>
         <p>瀏覽{SITE_NAME}和寫評論都不需要登入。寫評論時，評論內容、照片、影片會公開；另外會存一份無法還原的網路位址雜湊，只用來防止灌水。登入後，只會收集：</p>
         <ul>
           <li>登入帳號（Google 或 LINE 提供的帳號識別碼與 Email）。</li>
@@ -28,7 +29,7 @@ export default function PrivacyPage() {
         <h2>二、怎麼使用</h2>
         <ul>
           <li>公開頁面只顯示暱稱，Email 永遠不公開。</li>
-          <li>Email 只用來處理檢舉、帳號相關通知。</li>
+          <li>Email 只用來處理檢舉、回覆網站建議及帳號相關通知。</li>
           <li>評論照片不會自動移除拍攝位置資訊，上傳前請自己確認。</li>
         </ul>
       </section>

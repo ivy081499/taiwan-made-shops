@@ -299,3 +299,43 @@ export async function listLog(sb: AuthClient, page: number) {
     totalPages: pages(count),
   };
 }
+
+// ---- 網站建議（12/16，0007 site_feedback；RLS 只給管理員） ----
+export type FeedbackTab = "new" | "done";
+export type AdminFeedbackRow = {
+  id: string;
+  body: string;
+  page_path: string | null;
+  contact_email: string | null;
+  media_paths: string[];
+  user_agent: string | null;
+  status: FeedbackTab;
+  created_at: string;
+};
+const FEEDBACK_LIST = "id, body, page_path, contact_email, media_paths, user_agent, status, created_at";
+
+export async function listFeedback(sb: AuthClient, tab: FeedbackTab, page: number) {
+  const [from, to] = range(page);
+  const { data, count, error } = await sb
+    .from("site_feedback")
+    .select(FEEDBACK_LIST, { count: "exact" })
+    .eq("status", tab)
+    .order("created_at", { ascending: false })
+    .range(from, to);
+  if (error) throw error;
+  return { rows: (data ?? []) as AdminFeedbackRow[], totalPages: pages(count) };
+}
+
+// 附件用 5 分鐘簽名網址看（私人桶 feedback-media）
+export async function getFeedbackDetail(sb: AuthClient, id: string) {
+  const { data } = await sb.from("site_feedback").select(FEEDBACK_LIST).eq("id", id).maybeSingle();
+  if (!data) return null;
+  const f = data as AdminFeedbackRow;
+  const media = await Promise.all(
+    f.media_paths.map(async (p) => {
+      const { data: signed } = await sb.storage.from("feedback-media").createSignedUrl(p, 300);
+      return { path: p, url: signed?.signedUrl ?? null, kind: /\.(mp4|webm|mov)$/i.test(p) ? ("video" as const) : ("image" as const) };
+    }),
+  );
+  return { feedback: f, media };
+}

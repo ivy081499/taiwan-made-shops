@@ -18,7 +18,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${TURNSTILE}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${SUPABASE} ${MEDIA}`,
-  `media-src 'self' blob: ${MEDIA}`,
+  `media-src 'self' blob: ${SUPABASE} ${MEDIA}`,
   "font-src 'self'",
   `connect-src 'self' ${SUPABASE} wss://*.supabase.co ${R2_UPLOAD}`,
   `frame-src ${TURNSTILE} https://www.google.com`,
