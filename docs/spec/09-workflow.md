@@ -42,3 +42,15 @@ gemini -p "先讀 docs/DECISIONS.md 和 docs/spec/02-pages.md 的「關於、條
 git diff --name-only main...HEAD
 npm run check:spec && npm run lint && npm run typecheck && npm test && npm run build
 ```
+
+### 子代理平行開發（12/16）
+
+Ivy 12/16 決定：工作量大時，Claude Code 當主導，用子代理（Agent）分工，每個子代理在自己的 git worktree 和分支做，彼此不碰同一個檔案。
+
+1. **先切範圍再派**：派工前列出每個子代理「只能改的檔案」。同一個檔案只能屬於一個人；共用元件（`src/components/ui/`、`src/components/sections/` 的共用區塊、`src/lib/`）只由一人改，其他人只用不改。
+2. **共用介面先合併**：別人會用到的元件、props、型別，先由負責的人做好合進 main，其他人再從最新 main 開分支。
+3. **各自分支與 worktree**：分支 `claude/<主題>-<短名>`，worktree 放在 repo 外層資料夾，彼此不共用工作目錄；e2e 各用不同 PORT。
+4. **交回要 commit**：子代理做完一定 commit，主導的 Claude Code 自己看 diff、跑 `check:spec`、`lint`、`typecheck`、`test`、`build`、e2e，不採信「我測過了」。`git diff --name-only main...HEAD` 有範圍外檔案就退回。
+5. **合併由主導負責**：一次合一條，合完下一條先更新 main 再檢查。
+6. **不值得就不拆**：改動集中在同幾個檔案、拆開會互相衝突，或自己做不會比較慢時，由主導自己做（例如 12/16 篩選面板、搜尋不閃爍、速度優化都動到搜尋頁，就一人完成）。
+7. 子代理回報限制行數（每項一行），避免報告過長被截斷。

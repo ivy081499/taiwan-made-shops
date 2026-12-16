@@ -8,7 +8,7 @@
 | 樣式 | Tailwind CSS 4 | 顏色、字體集中在 design tokens（見 `spec/06-design.md`） |
 | 資料庫、登入、私人文件 | Supabase（Postgres、Auth、Storage 私人桶） | 用 `@supabase/ssr` 分 server／browser client |
 | 照片與影片 | 評論照片影片：Supabase 私人桶（12/15）；商品圖：Cloudflare R2（開通後） | 見 `spec/04-media.md` |
-| 部署 | Vercel | 接 GitHub，push 到 main 自動部署；先用 `zhichi-taihuo.vercel.app` |
+| 部署 | Vercel | 用 Vercel CLI 部署；先用 `zhichi-taihuo.vercel.app`；伺服器區域東京 `hnd1`（`vercel.json`，和 Supabase 同區） |
 | 地圖（選配） | Google 地圖連結（免費）＋ Maps Embed 嵌入（選配，免費但要金鑰） | 免費；階段 1 不做 |
 | 防機器人 | Cloudflare Turnstile | 免費；用在每一則評論（免登入）、新增店家、匿名檢舉 |
 | 測試 | Vitest（邏輯）、Playwright（頁面冒煙測試） | 新增 |

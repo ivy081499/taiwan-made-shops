@@ -55,11 +55,9 @@ export default async function SearchPage({ searchParams }: Props) {
     shop: parsed.type === "products" ? parseShopParam(raw.shop) : undefined,
   };
 
-  const [categories, shopFilter] = await Promise.all([
-    getCategories(),
-    state.shop ? getShopBySlug(state.shop).catch(() => null) : Promise.resolve(null),
-  ]);
-  const catNames = new Map(categories.map((c) => [c.slug, c.name]));
+  // 類別和搜尋同時查（資料庫在東京，每多等一次就多一趟來回）
+  const categoriesP = getCategories();
+  const shopFilter = state.shop ? await getShopBySlug(state.shop).catch(() => null) : null;
 
   let result: Result;
   let shopNames = new Map<string, string>();
@@ -92,6 +90,8 @@ export default async function SearchPage({ searchParams }: Props) {
     result = { ok: false };
   }
 
+  const categories = await categoriesP;
+  const catNames = new Map(categories.map((c) => [c.slug, c.name]));
   const chips = activeChips(state, { categories: catNames, shopName: shopFilter?.name });
   const clearHref = clearAllHref(state);
   const totalPages = result.ok ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1;
