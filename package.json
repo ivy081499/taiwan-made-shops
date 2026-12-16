@@ -13,6 +13,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "import:gov": "tsx scripts/import-gov-mit.ts",
+    "backup": "node scripts/backup.mjs",
+    "restore:test": "node scripts/restore-test.mjs",
+    "smoke:live": "node scripts/smoke-live.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
@@ -40,6 +43,8 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "jsdom": "^31.2.0",
+    "pg": "^8.23.1",
+    "pg-copy-streams": "^7.0.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5",
