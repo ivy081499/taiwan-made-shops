@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilterPanel, FilterText } from "@/components/sections/FilterPanel";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
@@ -37,11 +38,16 @@ export default async function AdminShops({ searchParams }: Props) {
 
   const list = (
     <div className="flex flex-col gap-4">
-      <form className="flex gap-2" action="/admin/shops">
+      <form id="admin-shops-filter" action="/admin/shops" method="get" className="hidden">
         <input type="hidden" name="tab" value={tab} />
-        <label htmlFor="shop-q" className="sr-only">搜尋店名</label>
-        <input id="shop-q" name="q" defaultValue={q} placeholder="搜尋店名" className="min-h-11 flex-1 rounded-md border border-border-strong px-3" />
       </form>
+      <FilterPanel
+        formId="admin-shops-filter"
+        activeCount={q ? 1 : 0}
+        clearHref={`/admin/shops?tab=${tab}`}
+        applyLabel="搜尋"
+        basic={<FilterText form="admin-shops-filter" id="shop-q" name="q" label="店名" defaultValue={q} placeholder="搜尋店名" />}
+      />
       {rows.length === 0 ? (
         <EmptyState title={COPY_ADMIN.empty.shops} />
       ) : (

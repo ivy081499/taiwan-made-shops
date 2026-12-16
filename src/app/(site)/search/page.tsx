@@ -96,7 +96,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const totalPages = result.ok ? Math.max(1, Math.ceil(result.total / result.pageSize)) : 1;
   const sortOptions = STAGE1_SORTS.map((s) => ({ value: s, label: SORTS[s] }));
 
-  // 區塊順序（版面 v1）：搜尋框與切換 → 篩選 → 已選條件 → 結果數與排序 → 卡片 → 分頁
+  // 區塊順序：搜尋框與切換 → 篩選（清單上方，Ivy 12/16）→ 已選條件 → 結果數與排序 → 卡片 → 分頁
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">{state.type === "products" ? "找商品" : COPY.search.title}</h1>
@@ -113,7 +113,7 @@ export default async function SearchPage({ searchParams }: Props) {
         tabs={{ shops: switchTypeHref(state, "shops"), products: switchTypeHref(state, "products") }}
       />
 
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
+      <div className="flex flex-col gap-6">
         <SearchFilters
           formId={FORM_ID}
           type={state.type}

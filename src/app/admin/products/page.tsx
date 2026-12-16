@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilterPanel, FilterText } from "@/components/sections/FilterPanel";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
@@ -26,15 +27,22 @@ export default async function AdminProducts({ searchParams }: Props) {
 
   const list = (
     <div className="flex flex-col gap-4">
-      <form className="flex flex-wrap gap-2" action="/admin/products">
-        <label htmlFor="p-q" className="sr-only">搜尋商品</label>
-        <input id="p-q" name="q" defaultValue={q} placeholder="搜尋商品名稱" className="min-h-11 flex-1 rounded-md border border-border-strong px-3" />
-        <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" name="status" value="hidden" defaultChecked={status === "hidden"} className="size-5" />
-          只看被隱藏的
-        </label>
-        <button type="submit" className="min-h-11 rounded-md border border-border-strong px-3">篩選</button>
-      </form>
+      <form id="admin-products-filter" action="/admin/products" method="get" className="hidden" />
+      <FilterPanel
+        formId="admin-products-filter"
+        activeCount={(q ? 1 : 0) + (status ? 1 : 0)}
+        clearHref="/admin/products"
+        applyLabel="搜尋"
+        basic={
+          <>
+            <FilterText form="admin-products-filter" id="p-q" name="q" label="商品名稱" defaultValue={q} placeholder="搜尋商品名稱" />
+            <label className="flex min-h-11 items-center gap-2">
+              <input form="admin-products-filter" type="checkbox" name="status" value="hidden" defaultChecked={status === "hidden"} className="size-5 accent-primary" />
+              只看被隱藏的
+            </label>
+          </>
+        }
+      />
       {rows.length === 0 ? (
         <EmptyState title={COPY_ADMIN.empty.products} />
       ) : (

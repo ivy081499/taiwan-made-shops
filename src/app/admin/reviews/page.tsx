@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FilterGroup, FilterPanel, FilterRadio } from "@/components/sections/FilterPanel";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
@@ -33,23 +34,28 @@ export default async function AdminReviews({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">評論</h1>
-      <nav aria-label="篩選" className="flex flex-wrap gap-2">
-        {FILTERS.map((f) => (
-          <Link
-            key={f.label}
-            href={hrefWith("/admin/reviews", params, { status: f.status, page: 1 })}
-            aria-current={f.status === status ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-md border px-3 ${f.status === status ? "border-primary bg-primary-surface font-semibold" : "border-border"}`}
-          >
-            {f.label}
-          </Link>
-        ))}
-        {shop && (
-          <Link href={hrefWith("/admin/reviews", params, { shop: "", page: 1 })} className="inline-flex min-h-11 items-center underline">
-            清除店家篩選
-          </Link>
-        )}
-      </nav>
+      <form id="admin-reviews-filter" action="/admin/reviews" method="get" className="hidden">
+        {shop && <input type="hidden" name="shop" value={shop} />}
+      </form>
+      <FilterPanel
+        formId="admin-reviews-filter"
+        activeCount={(status ? 1 : 0) + (shop ? 1 : 0)}
+        clearHref="/admin/reviews"
+        basic={
+          <>
+            <FilterGroup legend="狀態">
+              {FILTERS.map((f) => (
+                <FilterRadio key={f.label} form="admin-reviews-filter" name="status" value={f.status} checked={f.status === status} label={f.label} />
+              ))}
+            </FilterGroup>
+            {shop && (
+              <Link href={hrefWith("/admin/reviews", params, { shop: "", page: 1 })} className="inline-flex min-h-11 items-center underline">
+                清除店家篩選
+              </Link>
+            )}
+          </>
+        }
+      />
       {rows.length === 0 ? (
         <EmptyState title={COPY_ADMIN.empty.reviews} />
       ) : (

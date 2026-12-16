@@ -1,3 +1,4 @@
+import { FilterPanel, FilterText } from "@/components/sections/FilterPanel";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
@@ -22,10 +23,14 @@ export default async function AdminUsers({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">會員</h1>
-      <form action="/admin/users" className="flex gap-2">
-        <label htmlFor="u-q" className="sr-only">搜尋暱稱</label>
-        <input id="u-q" name="q" defaultValue={q} placeholder="搜尋暱稱" className="min-h-11 flex-1 rounded-md border border-border-strong px-3" />
-      </form>
+      <form id="admin-users-filter" action="/admin/users" method="get" className="hidden" />
+      <FilterPanel
+        formId="admin-users-filter"
+        activeCount={q ? 1 : 0}
+        clearHref="/admin/users"
+        applyLabel="搜尋"
+        basic={<FilterText form="admin-users-filter" id="u-q" name="q" label="暱稱" defaultValue={q} placeholder="搜尋暱稱" />}
+      />
       {rows.length === 0 ? (
         <EmptyState title={COPY_ADMIN.empty.users} />
       ) : (

@@ -60,14 +60,39 @@ test("桌機一勾篩選就更新結果", async ({ page, isMobile }) => {
   await expect(page.getByRole("link", { name: /範例毛巾工坊/ })).toHaveCount(0);
 });
 
-test("手機的篩選抽屜：顯示結果後帶條件", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "桌機是側欄");
+test("手機的滿版篩選畫面：顯示結果後帶條件", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "桌機是清單上方的面板");
   await page.goto("/search");
   await page.getByRole("button", { name: "篩選" }).click();
   await page.getByRole("checkbox", { name: "台灣加工" }).check();
   await page.getByRole("button", { name: "顯示結果" }).click();
   await expect(page).toHaveURL(/origin=processed_in_taiwan/);
   await expect(page.getByRole("button", { name: "篩選 (1)" })).toBeVisible();
+});
+
+test("桌機篩選在清單上方，更多條件可展開收合", async ({ page, isMobile }) => {
+  test.skip(isMobile, "手機是滿版畫面");
+  await page.goto("/search");
+  const more = page.getByRole("button", { name: "更多條件" });
+  await expect(page.getByRole("checkbox", { name: "台灣加工" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "角色" })).toBeHidden();
+  await more.click();
+  await expect(page.getByRole("group", { name: "角色" })).toBeVisible();
+  await page.getByRole("button", { name: "收合條件" }).click();
+  await expect(page.getByRole("group", { name: "角色" })).toBeHidden();
+});
+
+test("手機篩選是滿版畫面，可關閉", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "桌機是清單上方的面板");
+  await page.goto("/search");
+  await page.getByRole("button", { name: "篩選" }).click();
+  const sheet = page.getByRole("dialog", { name: "篩選條件" });
+  await expect(sheet).toBeVisible();
+  const box = await sheet.boundingBox();
+  expect(box?.width).toBe(360);
+  expect(box?.height).toBe(780);
+  await page.getByRole("button", { name: "關閉篩選" }).click();
+  await expect(sheet).toBeHidden();
 });
 
 test("商品模式：切換、只看某家店的商品", async ({ page }) => {
