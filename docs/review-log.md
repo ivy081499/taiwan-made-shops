@@ -111,3 +111,10 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 - 8 個工作副本（tms-addshop、admin、auth、data、pages、review、dev-rules、visual）都沒有未提交改動、分支都已推上 GitHub；前 6 個已在 main，dev-rules 合併進 claude/site-feedback；visual 是 M12 候選主題的 WIP（分支 m12-visual 保留，未合併）。資料夾全部移到垃圾桶並清掉 git 紀錄，現在只剩主程式。
 - 通用規範寫進 `~/Desktop/程式/CLAUDE.md` 開頭（資深工程師標準、環境分開、省用量）；本專案 DEV_RULES 改成只留專屬內容。
 - 退回方法：工作副本可從垃圾桶拿回，或 `git worktree add ../tms-x <分支>` 重建。
+
+## 12/16 第 17 輪：開發環境和正式環境分開（BACKLOG #17）
+- 規劃在 `docs/plans/20261216-dev-environment.md`。新開免費 Supabase 專案 `zhichi-taihuo-dev`（東京），套 0001～0007 並補 migration 紀錄，匯入有效標章子集（610 家、30,272 商品）；登入設定只允許回本機。
+- 本機 `.env.development.local` 改連開發庫，Vercel Preview 環境變數也指向開發庫；正式只留 Production。登入：開發庫讀不到正式庫的 Google／LINE 金鑰，加了開發專用 Email 登入連結（`NODE_ENV=production` 時程式上一定關閉，有單元測試）。
+- 自測（無頭瀏覽器、開發庫）：PC／手機首頁、搜尋、網站建議送出、登入頁 10 項；後台建議頁、標處理、刪除 4 項；同 IP 第 4 則被限速擋下（符合規格）。全部單元 284、e2e 131 通過。正式庫筆數（店家 2,431、評論 1、會員 0）沒變。
+- 注意：開發庫的金鑰在本次工作紀錄裡出現過一次（只有開發庫、資料是公開政府資料）；要換可在 Supabase 後台重設。
+- 退回方法：刪掉 `.env.development.local` 裡開發庫那幾行、移除 Vercel Preview 那 4 個變數即回原狀；開發庫可直接刪除，不影響正式。

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/Card";
-import { signInWithProvider } from "@/lib/actions/auth";
-import { enabledProviders, type AuthProviderKey } from "@/lib/auth/providers";
+import { signInWithDevEmail, signInWithProvider } from "@/lib/actions/auth";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { devEmailLoginEnabled, enabledProviders, type AuthProviderKey } from "@/lib/auth/providers";
 import { safeNextPath } from "@/lib/auth/routes";
 import { getSessionUser } from "@/lib/auth/server";
 import { COPY_ACCOUNT } from "@/lib/copy-account";
@@ -71,6 +73,24 @@ export default async function LoginPage({
             </form>
           ))}
         </div>
+
+        {devEmailLoginEnabled() && (
+          <form action={signInWithDevEmail} className="flex flex-col gap-2 rounded-md border border-dashed border-border p-3">
+            <p className="text-sm font-medium">開發環境專用：用 Email 收登入連結</p>
+            {sp.sent !== undefined && (
+              <p role="status" className="text-sm text-success">
+                登入連結已寄出，請到信箱點連結。
+              </p>
+            )}
+            <input type="hidden" name="next" value={next} />
+            <Input name="email" type="email" label="Email" autoComplete="email" required />
+            <div>
+              <Button type="submit" variant="secondary">
+                寄登入連結
+              </Button>
+            </div>
+          </form>
+        )}
 
         <p className="text-sm text-text-muted">
           {C.agreePrefix}

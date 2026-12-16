@@ -22,3 +22,11 @@ export function enabledProviders(env: string | undefined = process.env.AUTH_PROV
     line: hasSupabase && list.has("line"),
   } satisfies Record<AuthProviderKey, boolean>;
 }
+
+/**
+ * 開發環境專用的 Email 登入連結（12/16，開發庫讀不到正式庫的 Google／LINE 金鑰）。
+ * 只有 NODE_ENV 不是 production 且 DEV_EMAIL_LOGIN=1 才開，正式網站永遠關閉。
+ */
+export function devEmailLoginEnabled(env: NodeJS.ProcessEnv = process.env) {
+  return hasSupabase && env.NODE_ENV !== "production" && env.DEV_EMAIL_LOGIN === "1";
+}
