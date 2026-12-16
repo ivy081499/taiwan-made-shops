@@ -4,6 +4,7 @@ import { CommunityReviewHits } from "@/components/sections/CommunityReviewHits";
 import { ProductGrid } from "@/components/sections/ProductCard";
 import { SearchBar } from "@/components/sections/SearchBar";
 import { SearchFilters } from "@/components/sections/SearchFilters";
+import { PendingRegion, SearchForm, SearchFormProvider } from "@/components/sections/SearchForm";
 import { ShopGrid } from "@/components/sections/ShopGrid";
 import { SortSelect } from "@/components/sections/SortSelect";
 import { absoluteUrl } from "@/components/sections/seo";
@@ -98,13 +99,14 @@ export default async function SearchPage({ searchParams }: Props) {
 
   // 區塊順序：搜尋框與切換 → 篩選（清單上方，Ivy 12/16）→ 已選條件 → 結果數與排序 → 卡片 → 分頁
   return (
+    <SearchFormProvider>
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">{state.type === "products" ? "找商品" : COPY.search.title}</h1>
 
-      <form id={FORM_ID} action="/search" method="get" className="hidden">
+      <SearchForm id={FORM_ID} action="/search">
         {state.type === "products" && <input type="hidden" name="type" value="products" />}
         {state.shop && <input type="hidden" name="shop" value={state.shop} />}
-      </form>
+      </SearchForm>
 
       <SearchBar
         formId={FORM_ID}
@@ -130,7 +132,7 @@ export default async function SearchPage({ searchParams }: Props) {
           clearHref={clearHref}
         />
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <PendingRegion className="flex min-w-0 flex-col gap-4">
           <ActiveFilters chips={chips} clearHref={clearHref} />
 
           {result.ok ? (
@@ -176,8 +178,9 @@ export default async function SearchPage({ searchParams }: Props) {
               actions={<ButtonLink href={searchHref(state)}>{COPY.search.errorBody}</ButtonLink>}
             />
           )}
-        </div>
+        </PendingRegion>
       </div>
     </div>
+    </SearchFormProvider>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchForm } from "@/components/sections/SearchForm";
 import { FilterGroup, FilterPanel, FilterRadio } from "@/components/sections/FilterPanel";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -34,9 +35,9 @@ export default async function AdminReviews({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">評論</h1>
-      <form id="admin-reviews-filter" action="/admin/reviews" method="get" className="hidden">
+      <SearchForm id="admin-reviews-filter" action="/admin/reviews">
         {shop && <input type="hidden" name="shop" value={shop} />}
-      </form>
+      </SearchForm>
       <FilterPanel
         formId="admin-reviews-filter"
         activeCount={(status ? 1 : 0) + (shop ? 1 : 0)}

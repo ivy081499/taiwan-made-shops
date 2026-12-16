@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { SearchFormProvider } from "@/components/sections/SearchForm";
 import { requireAdmin } from "@/lib/auth/admin";
 import { COPY_ADMIN } from "@/lib/copy-admin";
 
@@ -19,7 +20,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </Link>
         ))}
       </nav>
-      {children}
+      <SearchFormProvider>{children}</SearchFormProvider>
     </div>
   );
 }

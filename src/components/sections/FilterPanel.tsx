@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useSearchUi } from "@/components/sections/SearchForm";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { cx } from "@/components/ui/cx";
 
@@ -33,6 +34,7 @@ export function FilterPanel({ formId, activeCount, clearHref, basic, more, moreA
   const moreId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const fieldsKey = useSearchUi()?.fieldsKey ?? "";
 
   useEffect(() => {
     if (!open) return;
@@ -110,7 +112,7 @@ export function FilterPanel({ formId, activeCount, clearHref, basic, more, moreA
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-card lg:overflow-visible">
           <div className="flex flex-col gap-5 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-6 lg:gap-y-3">
-            {basic}
+            <Fragment key={fieldsKey}>{basic}</Fragment>
             <div className="hidden items-center gap-3 lg:ml-auto lg:flex">
               {applyLabel && (
                 <Button form={formId} type="submit">
@@ -130,7 +132,7 @@ export function FilterPanel({ formId, activeCount, clearHref, basic, more, moreA
                 </button>
               )}
               {activeCount > 0 && (
-                <Link href={clearHref} className="inline-flex min-h-11 items-center px-2 text-text-muted underline">
+                <Link href={clearHref} scroll={false} className="inline-flex min-h-11 items-center px-2 text-text-muted underline">
                   清除
                 </Link>
               )}
@@ -145,16 +147,16 @@ export function FilterPanel({ formId, activeCount, clearHref, basic, more, moreA
                 !expanded && "lg:hidden",
               )}
             >
-              {more}
+              <Fragment key={fieldsKey}>{more}</Fragment>
             </div>
           )}
         </div>
 
         <div className="flex gap-3 border-t border-border bg-surface p-card lg:hidden">
-          <Link href={clearHref} className={buttonClass("secondary", "md", "flex-1")}>
+          <Link href={clearHref} scroll={false} className={buttonClass("secondary", "md", "flex-1")}>
             清除
           </Link>
-          <Button form={formId} type="submit" className="flex-1">
+          <Button form={formId} type="submit" className="flex-1" onClick={() => setOpen(false)}>
             顯示結果
           </Button>
         </div>

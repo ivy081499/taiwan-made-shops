@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SearchForm } from "@/components/sections/SearchForm";
 import { FilterPanel, FilterText } from "@/components/sections/FilterPanel";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -38,9 +39,9 @@ export default async function AdminShops({ searchParams }: Props) {
 
   const list = (
     <div className="flex flex-col gap-4">
-      <form id="admin-shops-filter" action="/admin/shops" method="get" className="hidden">
+      <SearchForm id="admin-shops-filter" action="/admin/shops">
         <input type="hidden" name="tab" value={tab} />
-      </form>
+      </SearchForm>
       <FilterPanel
         formId="admin-shops-filter"
         activeCount={q ? 1 : 0}

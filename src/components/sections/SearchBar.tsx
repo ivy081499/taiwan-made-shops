@@ -38,6 +38,7 @@ export function SearchBar({ formId, q, type, tabs }: SearchBarProps) {
           <Link
             key={t}
             href={tabs[t]}
+            scroll={false}
             aria-current={t === type ? "page" : undefined}
             className={cx(
               "inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium",

@@ -1,3 +1,4 @@
+import { SearchForm } from "@/components/sections/SearchForm";
 import { FilterPanel, FilterText } from "@/components/sections/FilterPanel";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -23,7 +24,7 @@ export default async function AdminUsers({ searchParams }: Props) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold">會員</h1>
-      <form id="admin-users-filter" action="/admin/users" method="get" className="hidden" />
+      <SearchForm id="admin-users-filter" action="/admin/users" />
       <FilterPanel
         formId="admin-users-filter"
         activeCount={q ? 1 : 0}

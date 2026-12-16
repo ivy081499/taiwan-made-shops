@@ -13,6 +13,7 @@ export function ActiveFilters({ chips, clearHref }: ActiveFiltersProps) {
         <li key={c.key}>
           <Link
             href={c.href}
+            scroll={false}
             aria-label={`移除條件：${c.label}`}
             className="inline-flex min-h-11 items-center gap-1 rounded-md border border-primary bg-primary-surface px-3 text-sm text-primary-strong hover:border-primary-strong"
           >
@@ -22,7 +23,7 @@ export function ActiveFilters({ chips, clearHref }: ActiveFiltersProps) {
         </li>
       ))}
       <li>
-        <Link href={clearHref} className="inline-flex min-h-11 items-center px-2 text-sm text-primary-strong underline-offset-4 hover:underline">
+        <Link href={clearHref} scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm text-primary-strong underline-offset-4 hover:underline">
           {COPY.search.reset}
         </Link>
       </li>
