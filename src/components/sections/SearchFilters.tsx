@@ -131,7 +131,15 @@ export function SearchFilters({ formId, type, categories, selected, activeCount,
   return (
     <div className="flex flex-col gap-3">
       <p className="hidden text-sm text-text-muted lg:block">{COPY.search.filterHelp}</p>
-      <FilterPanel formId={formId} activeCount={activeCount} clearHref={clearHref} basic={basic} more={more} moreActive={moreActive} />
+      <FilterPanel
+        formId={formId}
+        activeCount={activeCount}
+        clearHref={clearHref}
+        basic={basic}
+        more={more}
+        moreActive={moreActive}
+        resetKey={JSON.stringify([type, selected])}
+      />
     </div>
   );
 }

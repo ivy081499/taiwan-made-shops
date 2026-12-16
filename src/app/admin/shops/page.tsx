@@ -46,6 +46,7 @@ export default async function AdminShops({ searchParams }: Props) {
         formId="admin-shops-filter"
         activeCount={q ? 1 : 0}
         clearHref={`/admin/shops?tab=${tab}`}
+        resetKey={`${tab}|${q}`}
         applyLabel="搜尋"
         basic={<FilterText form="admin-shops-filter" id="shop-q" name="q" label="店名" defaultValue={q} placeholder="搜尋店名" />}
       />

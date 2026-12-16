@@ -33,6 +33,7 @@ export default async function AdminProducts({ searchParams }: Props) {
         formId="admin-products-filter"
         activeCount={(q ? 1 : 0) + (status ? 1 : 0)}
         clearHref="/admin/products"
+        resetKey={`${q}|${status}`}
         applyLabel="搜尋"
         basic={
           <>

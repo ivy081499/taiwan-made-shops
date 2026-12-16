@@ -37,6 +37,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // e2e 的開發伺服器用自己的建置資料夾，不和 Ivy 本機開著的網站共用 .next（12/16：共用會把本機網站弄壞）
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // 檢舉的證據檔合計 4MB（src/lib/validation/report.ts），預設 1MB 不夠
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
   async headers() {

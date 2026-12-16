@@ -29,6 +29,7 @@ export default async function AdminUsers({ searchParams }: Props) {
         formId="admin-users-filter"
         activeCount={q ? 1 : 0}
         clearHref="/admin/users"
+        resetKey={q}
         applyLabel="搜尋"
         basic={<FilterText form="admin-users-filter" id="u-q" name="q" label="暱稱" defaultValue={q} placeholder="搜尋暱稱" />}
       />

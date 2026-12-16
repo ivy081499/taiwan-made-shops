@@ -42,6 +42,7 @@ export default async function AdminReviews({ searchParams }: Props) {
         formId="admin-reviews-filter"
         activeCount={(status ? 1 : 0) + (shop ? 1 : 0)}
         clearHref="/admin/reviews"
+        resetKey={`${status}|${shop}`}
         basic={
           <>
             <FilterGroup legend="狀態">

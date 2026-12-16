@@ -20,6 +20,11 @@ export type FilterPanelProps = {
   moreActive?: boolean;
   /** 有文字欄位時給桌機一個送出按鈕（勾選、下拉一改就自動送出） */
   applyLabel?: string;
+  /**
+   * 目前生效的條件（伺服器給的值串起來）。值一變就重新掛上欄位：欄位是不受控的 defaultChecked／defaultValue，
+   * 使用者點過之後瀏覽器不會照新的預設值改（12/16 取消勾選仍顯示勾選的 bug）。
+   */
+  resetKey: string;
 };
 
 const DESKTOP = "(min-width: 1024px)";
@@ -27,14 +32,27 @@ const DESKTOP = "(min-width: 1024px)";
 // 全站共用的搜尋條件面板（Ivy 12/16）：
 // 桌機放在清單上方，基礎條件預設顯示，「更多條件」可展開收合，一改就更新結果；
 // 手機按「篩選」從右邊滑出滿版畫面，底部「清除」「顯示結果」。
-export function FilterPanel({ formId, activeCount, clearHref, basic, more, moreActive = false, applyLabel }: FilterPanelProps) {
+export function FilterPanel({ formId, activeCount, clearHref, basic, more, moreActive = false, applyLabel, resetKey }: FilterPanelProps) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(moreActive);
   const sheetId = useId();
   const moreId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const fieldsKey = useSearchUi()?.fieldsKey ?? "";
+  const ui = useSearchUi();
+  const fieldsKey = resetKey;
+
+  // 欄位重新掛上後，把焦點放回剛剛操作的那一格（鍵盤使用者不會迷路）
+  useEffect(() => {
+    const f = ui?.lastFocus.current;
+    if (!f) return;
+    ui.lastFocus.current = null;
+    const el = Array.from(document.querySelectorAll<HTMLInputElement>(`[form="${formId}"]`)).find(
+      (x) => x.name === f.name && (x.type === "text" || x.type === "search" || x.tagName === "SELECT" || x.value === f.value),
+    );
+    el?.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fieldsKey]);
 
   useEffect(() => {
     if (!open) return;

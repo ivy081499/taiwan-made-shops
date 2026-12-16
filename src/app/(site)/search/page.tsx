@@ -4,7 +4,7 @@ import { CommunityReviewHits } from "@/components/sections/CommunityReviewHits";
 import { ProductGrid } from "@/components/sections/ProductCard";
 import { SearchBar } from "@/components/sections/SearchBar";
 import { SearchFilters } from "@/components/sections/SearchFilters";
-import { PendingRegion, SearchForm, SearchFormProvider } from "@/components/sections/SearchForm";
+import { PendingRegion, SearchForm, SearchFormProvider, SyncFields } from "@/components/sections/SearchForm";
 import { ShopGrid } from "@/components/sections/ShopGrid";
 import { SortSelect } from "@/components/sections/SortSelect";
 import { absoluteUrl } from "@/components/sections/seo";
@@ -108,12 +108,14 @@ export default async function SearchPage({ searchParams }: Props) {
         {state.shop && <input type="hidden" name="shop" value={state.shop} />}
       </SearchForm>
 
+      <SyncFields value={state.q ?? ""}>
       <SearchBar
         formId={FORM_ID}
         q={state.q}
         type={state.type}
         tabs={{ shops: switchTypeHref(state, "shops"), products: switchTypeHref(state, "products") }}
       />
+      </SyncFields>
 
       <div className="flex flex-col gap-6">
         <SearchFilters
@@ -141,7 +143,9 @@ export default async function SearchPage({ searchParams }: Props) {
                 <p className="text-sm text-text-muted" aria-live="polite">
                   {result.kind === "products" ? COPY.search.totalProducts(result.total) : COPY.search.totalShops(result.total)}
                 </p>
-                <SortSelect formId={FORM_ID} value={state.sort ?? DEFAULT_SORT} options={sortOptions} />
+                <SyncFields value={state.sort ?? DEFAULT_SORT}>
+                  <SortSelect formId={FORM_ID} value={state.sort ?? DEFAULT_SORT} options={sortOptions} />
+                </SyncFields>
               </div>
 
               {result.items.length === 0 && community.total === 0 ? (
