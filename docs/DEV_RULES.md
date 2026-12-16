@@ -11,7 +11,11 @@
 ## 2. 改動前備份
 
 - **動資料庫結構（migration）或匯入／大量改資料之前**，先跑備份（`scripts/backup.sh`，見下方「現況」），把檔名與位置寫進 `docs/review-log.md` 該輪紀錄。
-- 備份檔含個資（IP 雜湊、Email），只放 Ivy 的 Mac（`~/Backups/zhichi-taihuo/`），不進 Git、不上傳別處。
+- **備份位置（Ivy 12/16 指定）**：Ivy 的 Google 雲端硬碟資料夾「支持台貨-資料庫備份」（https://drive.google.com/drive/folders/1cRXGLDiFW2OBsHeWGBltSFxB0A_foZvY）。Mac 上已用 Google 雲端硬碟桌面版同步，路徑 `~/Library/CloudStorage/GoogleDrive-ivy081499@gmail.com/我的雲端硬碟/支持台貨-資料庫備份/`，檔案放這裡就會上傳。
+- 檔名 `zhichi-taihuo-YYYYMMDD-HHMM.dump`（`pg_dump -Fc`，含結構與資料，`public`、`auth`、`storage` 三個 schema）；同一天多次就多份，不覆蓋舊檔。
+- 備份檔含個資（IP 雜湊、Email），只放上面的雲端資料夾，不進 Git、不放其他地方。
+- **怎麼備份**：`scripts/backup.sh`（用 Postgres 17 的 `pg_dump`，連 Supabase session pooler，密碼讀 `.env.local` 的 `SUPABASE_DB_PASSWORD`，不印出來）。
+- **怎麼還原**：先在本機暫存資料庫用 `pg_restore --list` 和實際還原試一次、比對各表筆數；確定要還原正式庫時先問 Ivy，再用 `pg_restore --clean --if-exists --no-owner` 還原，只還原需要的表優先。
 - 只改程式、不碰資料庫的工作不用備份資料庫。
 
 ## 3. Rollback：每項改動都要寫好怎麼退
@@ -61,7 +65,7 @@
 | 項目 | 現況 | 缺什麼 |
 | --- | --- | --- |
 | 程式碼 | 全部在 GitHub（main 與各分支都已推）；正式網站版本打了 tag `prod-20261215-1` | — |
-| 資料庫備份 | Supabase 免費方案沒有自動備份（實查備份清單是空的）；`scripts/backup.sh` 規格有寫但還沒做 | 這台 Mac 沒有 `pg_dump`，要裝 Postgres 用戶端工具才能做備份（等 Ivy 同意） |
+| 資料庫備份 | Supabase 免費方案沒有自動備份（實查備份清單是空的）；備份位置已定（Google 雲端「支持台貨-資料庫備份」），`scripts/backup.sh` 還沒做 | 這台 Mac 沒有 `pg_dump`；12/16 Ivy 同意備份，但安裝 Postgres 17 工具到 `~/tools/pg` 被 Claude Code 權限檢查擋下兩次，要 Ivy 在權限設定放行安裝指令，或自己裝 Postgres.app |
 | 資料庫結構 | `supabase/migrations/` 0001～0006 可重建；0006 的 `search_products` 線上是手動換的最終版，內容以檔案為準 | migration 還沒附還原 SQL（之後新增的都要附） |
 | 資料 | 目前只有政府匯入的資料（會員、評論、檢舉、上傳檔都是 0），可用 `npm run import:gov -- --write` 重跑重建，流程在 `scripts/README-gov-import.md` | 有使用者資料後一定要有備份 |
 | 正式網站 | Vercel 保留歷次部署，可退回上一版 | — |
