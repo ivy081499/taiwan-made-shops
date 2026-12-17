@@ -146,3 +146,14 @@ for (const path of ["/search?origin=made_in_taiwan&role=maker", "/search?type=pr
     expect(await seriousViolations(page)).toEqual([]);
   });
 }
+
+test("首頁類別捷徑帶入搜尋網址、已選條件與勾選狀態", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const shortcut = page.getByRole("link", { name: "毛巾", exact: true });
+  expect((await shortcut.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await shortcut.click();
+  await expect(page).toHaveURL(/\/search\?category=towels$/);
+  await expect(page.getByRole("link", { name: "移除條件：毛巾" })).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "篩選 (1)" }).click();
+  await expect(page.getByRole("checkbox", { name: "毛巾", exact: true })).toBeChecked();
+});

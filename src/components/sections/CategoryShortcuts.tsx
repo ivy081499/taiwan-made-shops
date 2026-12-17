@@ -4,7 +4,7 @@ import { searchHref } from "./search-url";
 
 export type CategoryShortcutsProps = { title: string; categories: Category[] };
 
-// 類別捷徑：像商品目錄的索引，手機兩欄、桌機四欄
+// 類別捷徑：像商品目錄的索引，手機兩欄、桌機五欄
 export function CategoryShortcuts({ title, categories }: CategoryShortcutsProps) {
   if (!categories.length) return null;
   return (
@@ -12,14 +12,15 @@ export function CategoryShortcuts({ title, categories }: CategoryShortcutsProps)
       <h2 id="home-categories" className="mb-4 font-heading text-2xl font-bold">
         {title}
       </h2>
-      <ul className="grid grid-cols-2 border-t border-border sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {categories.map((c) => (
-          <li key={c.slug} className="border-b border-border">
+          <li key={c.slug}>
             <Link
               href={searchHref({ categories: [c.slug] })}
-              className="flex min-h-12 items-center px-1 text-base text-text hover:text-primary-strong hover:underline hover:underline-offset-4"
+              className="flex min-h-12 items-center justify-between gap-2 rounded-lg border border-border-strong bg-surface px-3 py-2 text-base text-text hover:bg-surface-muted focus-visible:border-primary-strong active:border-primary-strong active:bg-primary-strong active:text-primary-contrast"
             >
               {c.name}
+              <span aria-hidden="true">→</span>
             </Link>
           </li>
         ))}

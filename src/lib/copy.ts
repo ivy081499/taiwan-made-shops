@@ -25,6 +25,7 @@ type Copy = {
     howItWorks: readonly { title: string; body: string }[];
   };
   search: {
+    loading: string;
     title: string;
     tabShops: string;
     tabProducts: string;
@@ -92,6 +93,7 @@ export const COPY: Copy = {
     ],
   },
   search: {
+    loading: "搜尋中",
     title: "找店家",
     tabShops: "店家",
     tabProducts: "商品",
