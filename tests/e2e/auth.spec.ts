@@ -66,3 +66,17 @@ test("頁首沒登入時有「登入」；店家頁有認領連結", async ({ pa
   await expect(page.getByRole("link", { name: "登入" }).first()).toHaveAttribute("href", "/login");
   await expect(page.getByRole("link", { name: "認領這家店" })).toHaveAttribute("href", "/shops/sample-towel/claim");
 });
+
+// 登入 cookie 是 HttpOnly，頁首要問伺服器；換頁後要重問（設定暱稱跳回首頁時才會顯示已登入）
+test("頁首照伺服器回的登入狀態顯示，換頁後會更新", async ({ page }) => {
+  let me: { name: string; role: string } | null = null;
+  await page.route("**/auth/me", (route) => route.fulfill({ json: me }));
+  await page.goto("/about");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "登入" }).filter({ visible: true })).toBeVisible();
+  me = { name: "小台", role: "user" };
+  await header.getByRole("link").first().click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(header.getByText("小台").filter({ visible: true })).toBeVisible();
+  await expect(header.getByRole("link", { name: "登入" })).toHaveCount(0);
+});
