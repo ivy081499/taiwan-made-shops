@@ -32,3 +32,4 @@
 | 24 | 手機在 Vercel 預覽版使用開發用 Email 登入 | 12/17 | 已完成自測 | claude/site-feedback | GPT 實作；Claude 看過差異，lint、型別、單元 309 過；正式站（VERCEL_ENV=production）一律關閉 |
 | 25 | 首頁類別點了看起來沒反應（Ivy 回報）：類別改成看得出能點，搜尋等待時顯示「搜尋中」 | 12/17 | 已完成自測 | claude/site-feedback | GPT 實作；Claude 看過差異，單元 309、搜尋＋篩選 e2e 41（桌機＋手機）過；真瀏覽器確認點類別有「搜尋中」、改篩選不會整頁閃 |
 | 26 | 搜尋頁速度 | 12/17 | 已完成自測 | claude/site-feedback | 東京站手機點首頁類別到結果明顯低於 1 秒 |
+| 27 | 測試站（zhichi-taihuo-test.vercel.app）開 Google 登入，保留開發用 Email 登入 | 12/17 | 已完成自測 | Vercel Preview 設定 | 只改設定不改程式；手機＋電腦自動測到 Google 登入頁、回傳網址正確無錯誤；實際登入待 Ivy 手機測 |
