@@ -27,3 +27,4 @@
 | 19 | 工作副本整理乾淨，做完的合併、多的收掉 | 12/16 | 已完成自測 | — | 見 review-log 12/16 第 16 輪 |
 | 20 | sitemap 商品超過 1000 筆會漏列（Supabase 一次最多回 1000 列）：改成分多個 sitemap | 12/17 | 進行中 | codex/sitemap | 派給 GPT（astra 6.3） |
 | 21 | 評論照片也去 EXIF（和網站建議同做法），隱私權頁同步改 | 12/17 | 已完成自測 | claude/site-feedback | GPT 實作；Claude 看過差異，lint、型別、單元 286、評論 e2e 10 過 |
+| 22 | 「我的」頁加「連結 LINE／Google」：同一人兩種登入合成一個帳號 | 12/17 | 進行中 | codex/link-identity | 派給 GPT（astra 6.3）；開發庫已開手動連結，正式庫部署時再開 |
