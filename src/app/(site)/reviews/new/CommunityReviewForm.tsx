@@ -9,15 +9,28 @@ import { SubmitDone } from "@/components/ui/SubmitDone";
 import { Turnstile } from "@/components/ui/Turnstile";
 import { submitCommunityReview, type CommunityReviewState } from "@/lib/actions/community-reviews";
 import { COPY_COMMUNITY_REVIEW } from "@/lib/copy-community-review";
-import { REPORTED_ORIGINS, type ReportedOrigin } from "@/lib/validation/community-review";
+import { compressImage } from "@/lib/media/compress-image";
+import { MAX_MEDIA_BYTES, MAX_MEDIA_FILES, REPORTED_ORIGINS, type ReportedOrigin } from "@/lib/validation/community-review";
 
 const C = COPY_COMMUNITY_REVIEW;
+
+async function prepareReview(prev: CommunityReviewState, fd: FormData): Promise<CommunityReviewState> {
+  const files = fd.getAll("media").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length > MAX_MEDIA_FILES) return { errors: { media: C.errors.tooManyFiles } };
+  const media = await Promise.all(files.map((file) => compressImage(file, 1600)));
+  if (media.reduce((sum, file) => sum + file.size, 0) > MAX_MEDIA_BYTES) {
+    return { errors: { media: C.errors.filesTooBig } };
+  }
+  fd.delete("media");
+  for (const file of media) fd.append("media", file);
+  return submitCommunityReview(prev, fd);
+}
 
 type Props = { shop: { slug: string; name: string } | null; categories: { value: string; label: string }[] };
 
 // 欄位順序照 spec/02-pages.md 流程 B：店名 → 商品種類 → 台灣製造等級 → 文字評論 → 照片影片 → Turnstile
 export function CommunityReviewForm({ shop, categories }: Props) {
-  const [state, action, pending] = useActionState<CommunityReviewState, FormData>(submitCommunityReview, {});
+  const [state, action, pending] = useActionState<CommunityReviewState, FormData>(prepareReview, {});
   const err = state.errors ?? {};
 
   if (state.ok) {

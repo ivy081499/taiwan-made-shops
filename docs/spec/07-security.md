@@ -13,7 +13,7 @@
 | 輸出 | 使用者文字一律純文字顯示，不用 `dangerouslySetInnerHTML`，不支援 HTML 或 Markdown；外部連結加 `rel="nofollow ugc noopener"` | M5 |
 | 安全標頭 | `next.config` 設 CSP（只允許自己的網域、Supabase、R2 公開網域、Turnstile、Google 地圖嵌入）、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`、`frame-ancestors 'none'` | M1 |
 | Cookie | Supabase session cookie 用 `HttpOnly`、`Secure`、`SameSite=Lax`；Server Action 內建 Origin 檢查不能關 | M7 |
-| 上傳 | 伺服器檢查類型與大小白名單（看檔頭），不收可執行檔、SVG、HTML；評論照片先不去 EXIF、表單提醒（R2 開通改瀏覽器直傳時再去，見 `spec/04-media.md`）；私人文件用私人桶與簽名網址 | M8 |
+| 上傳 | 伺服器檢查類型與大小白名單（看檔頭），不收可執行檔、SVG、HTML；評論照片由瀏覽器重壓、伺服器再去 EXIF，解析失敗拒收；影片不處理，表單提醒可能含拍攝地點；私人文件用私人桶與簽名網址 | M8 |
 | 管理員 | 管理員帳號的 Google 帳號要開兩步驟驗證；`/admin` 由 middleware 與 RLS 雙重擋，不是管理員回 404；每個動作寫 `moderation_actions` | M10 |
 | 套件 | CI 跑 `npm audit --audit-level=high`，有 high 以上不能合併 | M1 |
 | 可攜性 | 不用 Vercel 專屬 API（KV、Blob、Edge Config、圖片最佳化），之後可以搬到 Cloudflare 等主機 | 全程 |

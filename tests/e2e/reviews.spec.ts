@@ -11,6 +11,7 @@ test("寫評論不用登入：欄位、等級含「不確定」、驗證訊息",
   const level = page.getByLabel("台灣製造等級");
   await expect(level.locator("option", { hasText: "不確定" })).toHaveCount(1);
   await expect(page.getByLabel("文字評論")).toBeVisible();
+  await expect(page.getByText(/照片會自動移除拍攝地點，影片可能含拍攝地點/)).toBeVisible();
   await expect(page.getByLabel("照片或影片（選填）")).toBeVisible();
 
   await page.getByRole("button", { name: "送出評論" }).click();

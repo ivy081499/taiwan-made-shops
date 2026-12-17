@@ -13,7 +13,7 @@ export const COPY_COMMUNITY_REVIEW = {
   body: "文字評論",
   bodyHint: "10 到 2000 字",
   media: "照片或影片（選填）",
-  mediaHint: "最多 3 個、合計 4MB。照片可能含拍攝地點，發票上的姓名電話請先遮住。",
+  mediaHint: "最多 3 個、合計 4MB。照片會自動移除拍攝地點，影片可能含拍攝地點。發票上的姓名電話請先遮住。",
   submit: "送出評論",
   done: "評論已送出",
   backToShop: "回到店家頁",

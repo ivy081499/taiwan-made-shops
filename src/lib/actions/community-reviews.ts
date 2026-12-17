@@ -7,6 +7,7 @@ import { COPY_COMMUNITY_REVIEW } from "@/lib/copy-community-review";
 import { getCategories } from "@/lib/data/categories";
 import { REVIEW_MEDIA_BUCKET } from "@/lib/data/community-reviews";
 import { getShopBySlug } from "@/lib/data/shops";
+import { stripImageMetadata } from "@/lib/media/strip-metadata";
 import { hashIp, hitRateLimit, ipFromHeaders } from "@/lib/ratelimit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasSupabase } from "@/lib/supabase/env";
@@ -34,9 +35,11 @@ async function readMedia(formData: FormData) {
   if (files.reduce((n, f) => n + f.size, 0) > MAX_MEDIA_BYTES) return { error: E.filesTooBig };
   const out: { bytes: Uint8Array; mime: string; ext: string }[] = [];
   for (const f of files) {
-    const bytes = new Uint8Array(await f.arrayBuffer());
-    const type = sniffMedia(bytes);
+    const raw = new Uint8Array(await f.arrayBuffer());
+    const type = sniffMedia(raw);
     if (!type) return { error: E.badFileType };
+    const bytes = type.kind === "image" ? stripImageMetadata(raw, type.mime) : raw;
+    if (!bytes) return { error: E.badFileType };
     out.push({ bytes, mime: type.mime, ext: type.ext });
   }
   return { files: out };
