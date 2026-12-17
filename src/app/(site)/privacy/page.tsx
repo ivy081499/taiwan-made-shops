@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         <ul>
           <li>公開頁面只顯示暱稱，Email 永遠不公開。</li>
           <li>Email 只用來處理檢舉、回覆網站建議及帳號相關通知。</li>
-          <li>評論照片不會自動移除拍攝位置資訊，上傳前請自己確認。</li>
+          <li>新上傳的評論照片會自動移除 EXIF 中的拍攝位置資訊。影片可能保留拍攝位置。</li>
         </ul>
       </section>
       <section>
