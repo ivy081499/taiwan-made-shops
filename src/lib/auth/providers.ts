@@ -25,10 +25,11 @@ export function enabledProviders(env: string | undefined = process.env.AUTH_PROV
 
 /**
  * 開發環境專用的 Email 登入連結（12/16，開發庫讀不到正式庫的 Google／LINE 金鑰）。
- * 只有 NODE_ENV 不是 production 且 DEV_EMAIL_LOGIN=1 才開，正式網站永遠關閉。
+ * 本機開發與 Vercel 預覽版可用 DEV_EMAIL_LOGIN=1 啟用。預覽版也使用 production 建置。
  */
 export function devEmailLoginEnabled(env: NodeJS.ProcessEnv = process.env) {
-  return hasSupabase && env.NODE_ENV !== "production" && env.DEV_EMAIL_LOGIN === "1";
+  if (env.VERCEL_ENV === "production" || !hasSupabase || env.DEV_EMAIL_LOGIN !== "1") return false;
+  return env.NODE_ENV !== "production" || env.VERCEL_ENV === "preview";
 }
 
 export function canUnlink(key: AuthProviderKey, providers: string[]) {

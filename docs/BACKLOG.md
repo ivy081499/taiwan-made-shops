@@ -29,3 +29,4 @@
 | 21 | 評論照片也去 EXIF（和網站建議同做法），隱私權頁同步改 | 12/17 | 已完成自測 | claude/site-feedback | GPT 實作；Claude 看過差異，lint、型別、單元 286、評論 e2e 10 過 |
 | 22 | 「我的」頁加「連結 LINE／Google」：同一人兩種登入合成一個帳號 | 12/17 | 已完成自測 | claude/site-feedback | GPT 實作；Claude 看過差異，lint、型別、單元 294、auth＋pages e2e 52、建置過。實際連結要上正式後測，部署時開正式庫手動連結 |
 | 23 | 正式站登入、設暱稱後回首頁，頁首卻顯示未登入（Ivy 回報） | 12/17 | 已完成自測 | claude/site-feedback | 登入 cookie 是 HttpOnly，頁首在瀏覽器讀不到；改問伺服器、換頁重問。開發庫真流程桌機＋手機 14 項過 |
+| 24 | 手機在 Vercel 預覽版使用開發用 Email 登入 | 12/17 | 已完成自測 | claude/site-feedback | GPT 實作；Claude 看過差異，lint、型別、單元 309 過；正式站（VERCEL_ENV=production）一律關閉 |

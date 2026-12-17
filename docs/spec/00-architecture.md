@@ -20,7 +20,7 @@
   | 環境 | 資料庫 | 設定放哪 | 登入 |
   | --- | --- | --- | --- |
   | 正式（zhichi-taihuo.vercel.app） | Supabase `zhichi-taihuo`（pjauwxpqfurlxhkcflqc，全部政府資料） | Vercel Production 環境變數；本機只有備份腳本用 `.env.local` | Google、LINE |
-  | 開發（本機 `npm run dev`）與 Vercel 預覽版 | Supabase `zhichi-taihuo-dev`（vikahrivwzhbkffvjboc，有效標章子集：610 家、3 萬商品） | `.env.development.local`（覆蓋 `.env.local`）、Vercel Preview 環境變數 | 開發專用 Email 登入連結（`DEV_EMAIL_LOGIN=1`，正式環境程式上永遠關閉） |
+  | 開發（本機 `npm run dev`）與 Vercel 預覽版 | Supabase `zhichi-taihuo-dev`（vikahrivwzhbkffvjboc，有效標章子集：610 家、3 萬商品） | `.env.development.local`（覆蓋 `.env.local`）、Vercel Preview 環境變數 | 開發專用 Email 登入連結（`DEV_EMAIL_LOGIN=1`，本機需 `NODE_ENV !== "production"`，`VERCEL_ENV=preview` 可用 production 建置，`VERCEL_ENV=production` 一律關閉） |
   | e2e 測試 | 不連資料庫，用範例資料 | 指令裡把 Supabase 變數清空 | — |
 
   開發庫的結構和正式庫一樣（0001～0007）；新 migration 先套開發庫、測過，再等 Ivy 同意套正式庫。開發庫 7 天沒用會被 Supabase 暫停，到後台按恢復即可。
