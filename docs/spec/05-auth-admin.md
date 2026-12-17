@@ -24,6 +24,8 @@ Google 用 Supabase 內建的 Google 登入；LINE 用 Supabase 的「自訂 OAu
 
 （待定）LINE 的 ID token 驗證：LINE 網頁登入的 ID token 可能用 HS256 簽章，Supabase 的 OIDC 類型若驗不過，就把 `custom:line` 改成 OAuth2 類型，手動填：授權網址 `https://access.line.me/oauth2/v2.1/authorize`、token 網址 `https://api.line.me/oauth2/v2.1/token`、userinfo 網址 `https://api.line.me/oauth2/v2.1/userinfo`。Claude Code 做到這步時先實測，再告訴 Ivy 用哪一種。
 
+### 帳號連結
+登入後從「我的」手動連結 Google 或 LINE（custom:line），共用原帳號。已屬另一帳號時提示，不搬移資料。解除須保留另一種已啟用的登入方式。Supabase 的 security_manual_linking_enabled 開發庫已開，正式庫部署時開。
 
 ## 管理後台
 

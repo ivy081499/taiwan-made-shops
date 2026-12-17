@@ -1,3 +1,4 @@
+import { isAuthProviderKey, linkFailure } from "@/lib/auth/providers";
 import { NextResponse, type NextRequest } from "next/server";
 import { loginErrorPath, onboardingPath, safeNextPath } from "@/lib/auth/routes";
 import { createAuthClient } from "@/lib/auth/server";
@@ -7,7 +8,9 @@ import { needsOnboarding } from "@/lib/data/me";
 // 第一次登入或條款改版沒重新同意 → /onboarding?next=…；其他 → next（只接受站內相對路徑）
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
-  const next = safeNextPath(url.searchParams.get("next"));
+  const link = url.searchParams.get("link");
+  const linking = isAuthProviderKey(link);
+  const next = linking ? `/me?linked=${link}` : safeNextPath(url.searchParams.get("next"));
   const code = url.searchParams.get("code");
   const to = (path: string) => {
     const res = NextResponse.redirect(new URL(path, url.origin));
@@ -16,10 +19,10 @@ export async function GET(request: NextRequest) {
   };
 
   const supabase = await createAuthClient();
-  if (!supabase || !code || url.searchParams.has("error")) return to(loginErrorPath(next));
+  if (!supabase || !code || url.searchParams.has("error")) return to(linking ? linkFailure(link, url.searchParams.get("error_code")) : loginErrorPath(next));
 
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error || !data.user) return to(loginErrorPath(next));
+  if (error || !data.user) return to(linking ? linkFailure(link, error?.code) : loginErrorPath(next));
 
   try {
     if (await needsOnboarding(supabase, data.user.id)) return to(onboardingPath(next));

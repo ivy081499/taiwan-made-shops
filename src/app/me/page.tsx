@@ -1,3 +1,5 @@
+import { linkProvider, unlinkProvider } from "@/lib/actions/identity";
+import { AUTH_PROVIDERS, canUnlink, enabledProviders, isAuthProviderKey } from "@/lib/auth/providers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -54,12 +56,37 @@ function ShopList({ shops }: { shops: MySuggestedShop[] }) {
   );
 }
 
-function AccountPanel({ provider }: { provider: string | undefined }) {
+type Query = Record<string, string | string[] | undefined>;
+
+function AccountPanel({ providers, query }: { providers?: string[]; query: Query }) {
+  const enabled = enabledProviders();
+  const { linked, unlinked, conflict, link_error } = query;
+  const error = isAuthProviderKey(conflict) ? C.conflict(C.providers[AUTH_PROVIDERS[conflict].supabaseId])
+    : link_error ? C.linkError : null;
+  const success = isAuthProviderKey(linked) && providers?.includes(AUTH_PROVIDERS[linked].supabaseId)
+    ? C.linked(C.providers[AUTH_PROVIDERS[linked].supabaseId])
+    : isAuthProviderKey(unlinked) && providers && !providers.includes(AUTH_PROVIDERS[unlinked].supabaseId)
+      ? C.unlinked(C.providers[AUTH_PROVIDERS[unlinked].supabaseId]) : null;
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{C.loginMethod}</h2>
-        <p>{(provider && C.providers[provider]) || C.unknownProvider}</p>
+        {error ? <p role="alert">{error}</p> : success && <p role="status">{success}</p>}
+        {!providers && <p role="alert">{C.identityError}</p>}
+        {providers?.map((id) => <p key={id}>{C.linked(C.providers[id] ?? C.unknownProvider)}</p>)}
+        {providers && Object.keys(AUTH_PROVIDERS).filter(isAuthProviderKey).map((key) => {
+          const id = AUTH_PROVIDERS[key].supabaseId;
+          const connected = providers.includes(id);
+          if (connected ? !canUnlink(key, providers) : !enabled[key]) return null;
+          return (
+            <form key={key} action={connected ? unlinkProvider : linkProvider}>
+              <input type="hidden" name="provider" value={key} />
+              <Button type="submit" variant="secondary">
+                {connected ? C.unlink(C.providers[id]) : C.link(C.providers[id])}
+              </Button>
+            </form>
+          );
+        })}
         <form action={signOut}>
           <input type="hidden" name="next" value="/" />
           <Button type="submit" variant="secondary">
@@ -88,7 +115,7 @@ function AccountPanel({ provider }: { provider: string | undefined }) {
   );
 }
 
-export default async function MePage() {
+export default async function MePage({ searchParams }: { searchParams: Promise<Query> }) {
   const session = await getSessionUser();
   if (!session) redirect(loginPath("/me"));
   const { supabase, user } = session;
@@ -96,6 +123,8 @@ export default async function MePage() {
   const profile = await getMyProfile(supabase, user.id);
   if (!profile?.onboarded_at) redirect(onboardingPath("/me"));
 
+  const query = await searchParams;
+  const identities = supabase.auth.getUserIdentities().catch(() => null);
   let shops: MySuggestedShop[] = [];
   let loadFailed = false;
   try {
@@ -104,6 +133,7 @@ export default async function MePage() {
     loadFailed = true;
   }
 
+  const providers = (await identities)?.data?.identities.map((item) => item.provider);
   const failed = <p role="alert" className="text-danger">{C.loadError}</p>;
 
   return (
@@ -115,10 +145,11 @@ export default async function MePage() {
         </p>
       )}
       <Tabs
+        defaultTab={query.linked || query.unlinked || query.conflict || query.link_error ? "account" : "shops"}
         label={C.tabsLabel}
         tabs={[
           { id: "shops", label: C.tabShops, content: loadFailed ? failed : <ShopList shops={shops} /> },
-          { id: "account", label: C.tabAccount, content: <AccountPanel provider={user.app_metadata?.provider} /> },
+          { id: "account", label: C.tabAccount, content: <AccountPanel providers={providers} query={query} /> },
         ]}
       />
     </div>
