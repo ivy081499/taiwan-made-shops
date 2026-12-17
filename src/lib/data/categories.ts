@@ -1,4 +1,6 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
+import { hasSupabase, SUPABASE_URL } from "@/lib/supabase/env";
 import { createAnonClient } from "@/lib/supabase/server";
 import { SAMPLE_CATEGORIES } from "@/lib/sample-data";
 import type { Category } from "@/lib/types";
@@ -19,3 +21,8 @@ export async function getCategories(): Promise<Category[]> {
 export function subCategories(all: Category[]) {
   return all.filter((c) => c.parent_slug !== null);
 }
+
+// 只供公開頁顯示，送出表單仍用 getCategories 即時驗證。
+export const getDisplayCategories = hasSupabase
+  ? unstable_cache(getCategories, ["display-categories", SUPABASE_URL], { revalidate: 300 })
+  : getCategories;
