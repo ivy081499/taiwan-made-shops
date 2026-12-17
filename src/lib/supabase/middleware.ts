@@ -22,10 +22,14 @@ function notFoundResponse(request: NextRequest) {
 
 const isAdminPath = (p: string) => p === "/admin" || p.startsWith("/admin/");
 
-// 每個請求更新 Supabase 登入 cookie（照 @supabase/ssr 官方寫法），cookie 用 HttpOnly、Secure、SameSite=Lax
+// 需要登入狀態的請求更新 Supabase 登入 cookie（照 @supabase/ssr 官方寫法），cookie 用 HttpOnly、Secure、SameSite=Lax
 export async function updateSession(request: NextRequest) {
   const needsLogin = isProtectedPath(request.nextUrl.pathname);
   let response = NextResponse.next({ request });
+  // 匿名首頁和搜尋不讀 session，頁首另由 /auth/me 續期。保留 Server Actions 的驗證。
+  const { pathname } = request.nextUrl;
+  if ((request.method === "GET" || request.method === "HEAD") &&
+      (pathname === "/" || pathname === "/search")) return response;
   // 沒設定 Supabase 時沒有人能登入
   if (!hasSupabase) return needsLogin ? redirectToLogin(request) : response;
   const adminPath = isAdminPath(request.nextUrl.pathname);

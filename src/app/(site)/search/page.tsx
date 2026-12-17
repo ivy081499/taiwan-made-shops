@@ -22,8 +22,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pagination } from "@/components/ui/Pagination";
 import { COPY } from "@/lib/copy";
-import { getCategories, subCategories } from "@/lib/data/categories";
-import { getReviewCounts, searchCommunityReviews, type CommunityHit } from "@/lib/data/community-reviews";
+import { getDisplayCategories, subCategories } from "@/lib/data/categories";
+import { searchCommunityReviews, type CommunityHit } from "@/lib/data/community-reviews";
 import { searchProducts } from "@/lib/data/products";
 import { getPublishedShopsByIds, getShopBySlug, searchShops } from "@/lib/data/shops";
 import { DEFAULT_SORT } from "@/lib/site";
@@ -56,7 +56,7 @@ export default async function SearchPage({ searchParams }: Props) {
   };
 
   // 類別和搜尋同時查（資料庫在東京，每多等一次就多一趟來回）
-  const categoriesP = getCategories();
+  const categoriesP = getDisplayCategories();
   const shopFilter = state.shop ? await getShopBySlug(state.shop).catch(() => null) : null;
 
   let result: Result;
@@ -76,7 +76,7 @@ export default async function SearchPage({ searchParams }: Props) {
       result = { ok: true, kind: "products", items: r.products, total: r.total, pageSize: r.pageSize };
     } else {
       const [r, c] = await Promise.all([
-        searchShops(state),
+        searchShops(state, { includeReviewCounts: true }),
         // 縣市、可信度、角色是店家才有的條件；有選就不列評論。只在第 1 頁列
         state.source === "gov" || state.page > 1 || state.county || state.minVerify || state.roles?.length
           ? Promise.resolve(community)
@@ -84,7 +84,7 @@ export default async function SearchPage({ searchParams }: Props) {
       ]);
       result = { ok: true, kind: "shops", items: r.shops, total: r.total, pageSize: r.pageSize };
       community = c;
-      reviewCounts = await getReviewCounts(r.shops.map((s) => s.id));
+      reviewCounts = r.reviewCounts ?? new Map();
     }
   } catch {
     result = { ok: false };

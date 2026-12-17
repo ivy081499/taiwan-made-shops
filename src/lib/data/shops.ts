@@ -1,4 +1,5 @@
 import "server-only";
+import { getReviewCounts } from "./community-reviews";
 import { createAnonClient } from "@/lib/supabase/server";
 import { SAMPLE_SHOPS } from "@/lib/sample-data";
 import { DEFAULT_SORT, PAGE_SIZE } from "@/lib/site";
@@ -40,14 +41,19 @@ export function filterSampleShops(shops: Shop[], f: ShopFilters): Shop[] {
   });
 }
 
-export async function searchShops(f: ShopFilters = {}): Promise<ShopPage> {
+export async function searchShops(
+  f: ShopFilters = {},
+  { includeReviewCounts = false } = {},
+): Promise<ShopPage & { reviewCounts?: Map<string, number> }> {
   const page = Math.max(1, f.page ?? 1);
   const offset = (page - 1) * PAGE_SIZE;
   const supabase = createAnonClient();
 
   if (!supabase) {
     const all = filterSampleShops(SAMPLE_SHOPS, f);
-    return { shops: all.slice(offset, offset + PAGE_SIZE), total: all.length, page, pageSize: PAGE_SIZE };
+    const shops = all.slice(offset, offset + PAGE_SIZE);
+    const reviewCounts = includeReviewCounts ? await getReviewCounts(shops.map((s) => s.id)) : undefined;
+    return { shops, reviewCounts, total: all.length, page, pageSize: PAGE_SIZE };
   }
 
   const { data: hits, error } = await supabase.rpc("search_shops", {
@@ -67,10 +73,14 @@ export async function searchShops(f: ShopFilters = {}): Promise<ShopPage> {
   if (!rows.length) return { shops: [], total: 0, page, pageSize: PAGE_SIZE };
 
   const ids = rows.map((r) => r.shop_id);
-  const { data, error: e2 } = await supabase.from("shops").select(SHOP_COLUMNS).in("id", ids);
+  const [{ data, error: e2 }, reviewCounts] = await Promise.all([
+    supabase.from("shops").select(SHOP_COLUMNS).in("id", ids),
+    includeReviewCounts ? getReviewCounts(ids) : undefined,
+  ]);
   if (e2) throw e2;
   const byId = new Map((data as unknown as Shop[]).map((s) => [s.id, s]));
   return {
+    reviewCounts,
     shops: ids.map((id) => byId.get(id)).filter((s): s is Shop => Boolean(s)),
     total: Number(rows[0].total_count),
     page,

@@ -10,7 +10,7 @@ import { SuggestBanner } from "@/components/sections/SuggestBanner";
 import { absoluteUrl } from "@/components/sections/seo";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { COPY } from "@/lib/copy";
-import { getCategories, subCategories } from "@/lib/data/categories";
+import { getDisplayCategories, subCategories } from "@/lib/data/categories";
 import { getReviewCounts } from "@/lib/data/community-reviews";
 import { searchShops } from "@/lib/data/shops";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
@@ -31,7 +31,7 @@ const ORIGIN_ITEMS = [
 ] as const;
 
 export default async function HomePage() {
-  const [{ shops }, categories] = await Promise.all([searchShops({ sort: "newest" }), getCategories()]);
+  const [{ shops }, categories] = await Promise.all([searchShops({ sort: "newest" }), getDisplayCategories()]);
   const names = new Map(categories.map((c) => [c.slug, c.name]));
   const latest = shops.slice(0, 6);
   const reviewCounts = await getReviewCounts(latest.map((s) => s.id));
