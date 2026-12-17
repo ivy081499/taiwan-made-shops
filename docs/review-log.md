@@ -125,3 +125,8 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 - 驗收：模擬儲存檢查位元組與拒收，跑 lint、型別、Vitest、桌機與手機評論流程。
 - 退回：將本輪變更的既有檔案還原至 9d73ee5，移走新增的 community-reviews.test.ts。已移除的拍攝資訊無法復原。
 - 結果：lint、typecheck 通過，Vitest 使用 --configLoader runner --no-cache 避開共用套件目錄寫入限制，286 項全過。沙盒禁止監聽 3110，評論 E2E 未執行。
+
+## 12/17 第 18 輪：補齊 sitemap 商品
+- 主負責人正式庫實測匿名上限 3 秒，商品 count(exact) 3.8 秒（500）、offset 24 萬 3.3 秒均逾時。按 id 續讀每次 0.4～0.6 秒。
+- 固定 17 片，第 0 片含固定頁及 2,431 家店，第 1～16 片按商品 UUID 首碼 0～f 分組，每片約 1.5 萬筆。每批 1,000 筆。Next 15 metadata loader 將 id 加 .xml，robots 列出 /sitemap/0.xml 至 /sitemap/16.xml。
+- 驗收：lint、tsc、Vitest 28 檔 288 項通過（--configLoader runner --no-cache）。清空 Supabase 設定，使用快取字型建置成功，逐片解析 XML 及核對 robots 通過。沙盒開埠 EPERM，E2E 交主負責人。回退見 docs/plans/20261217-sitemap.md。
