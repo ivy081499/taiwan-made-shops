@@ -157,3 +157,16 @@ test("首頁類別捷徑帶入搜尋網址、已選條件與勾選狀態", async
   if (isMobile) await page.getByRole("button", { name: "篩選 (1)" }).click();
   await expect(page.getByRole("checkbox", { name: "毛巾", exact: true })).toBeChecked();
 });
+
+test("首頁預載類別搜尋結果", async ({ page }) => {
+  const requests: URL[] = [];
+  page.on("request", (request) => requests.push(new URL(request.url())));
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(
+    requests.some(
+      ({ pathname, searchParams }) =>
+        pathname === "/search" && searchParams.has("category") && searchParams.has("_rsc"),
+    ),
+  ).toBe(true);
+});
