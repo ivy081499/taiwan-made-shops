@@ -30,3 +30,12 @@ export function enabledProviders(env: string | undefined = process.env.AUTH_PROV
 export function devEmailLoginEnabled(env: NodeJS.ProcessEnv = process.env) {
   return hasSupabase && env.NODE_ENV !== "production" && env.DEV_EMAIL_LOGIN === "1";
 }
+
+export function canUnlink(key: AuthProviderKey, providers: string[]) {
+  const other = key === "google" ? "line" : "google";
+  return enabledProviders()[other] && providers.includes(AUTH_PROVIDERS[other].supabaseId);
+}
+
+export function linkFailure(key: AuthProviderKey, code?: string | null) {
+  return code === "identity_already_exists" ? `/me?conflict=${key}` : "/me?link_error=1";
+}

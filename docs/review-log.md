@@ -125,3 +125,8 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 - 驗收：模擬儲存檢查位元組與拒收，跑 lint、型別、Vitest、桌機與手機評論流程。
 - 退回：將本輪變更的既有檔案還原至 9d73ee5，移走新增的 community-reviews.test.ts。已移除的拍攝資訊無法復原。
 - 結果：lint、typecheck 通過，Vitest 使用 --configLoader runner --no-cache 避開共用套件目錄寫入限制，286 項全過。沙盒禁止監聽 3110，評論 E2E 未執行。
+
+## 2026-12-17 我的登入方式（#22）
+- 本人連結 Google／LINE，回呼固定回帳號頁，已占用時提示。解除前重查本人身分及另一種登入方式是否可用。
+- lint、型別、Vitest 294 項（--configLoader runner）、清空 Supabase 的 .next-codex-link 建置通過。沙盒無法下載字型，以本機既有 Noto Sans TC 快取提供 Next 字型回應。禁止開埠，tests/e2e/auth.spec.ts 的 /me 導向待主負責人驗證，未連雲端。
+- 退回時將本輪既有檔案還原至 fd62f0e，移走新增的 identity.ts、identity.test.ts 和規劃。保留已連結身分，無資料遷移。
