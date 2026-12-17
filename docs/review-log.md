@@ -118,3 +118,8 @@ review 視窗（唯讀審查）每輪結果。問題細節在對應的 issue／P
 - 自測（無頭瀏覽器、開發庫）：PC／手機首頁、搜尋、網站建議送出、登入頁 10 項；後台建議頁、標處理、刪除 4 項；同 IP 第 4 則被限速擋下（符合規格）。全部單元 284、e2e 131 通過。正式庫筆數（店家 2,431、評論 1、會員 0）沒變。
 - 注意：開發庫的金鑰在本次工作紀錄裡出現過一次（只有開發庫、資料是公開政府資料）；要換可在 Supabase 後台重設。
 - 退回方法：刪掉 `.env.development.local` 裡開發庫那幾行、移除 Vercel Preview 那 4 個變數即回原狀；開發庫可直接刪除，不影響正式。
+
+## 12/17 第 18 輪：補齊 sitemap 商品
+- 主負責人正式庫實測匿名上限 3 秒，商品 count(exact) 3.8 秒（500）、offset 24 萬 3.3 秒均逾時。按 id 續讀每次 0.4～0.6 秒。
+- 固定 17 片，第 0 片含固定頁及 2,431 家店，第 1～16 片按商品 UUID 首碼 0～f 分組，每片約 1.5 萬筆。每批 1,000 筆。Next 15 metadata loader 將 id 加 .xml，robots 列出 /sitemap/0.xml 至 /sitemap/16.xml。
+- 驗收：lint、tsc、Vitest 28 檔 288 項通過（--configLoader runner --no-cache）。清空 Supabase 設定，使用快取字型建置成功，逐片解析 XML 及核對 robots 通過。沙盒開埠 EPERM，E2E 交主負責人。回退見 docs/plans/20261217-sitemap.md。

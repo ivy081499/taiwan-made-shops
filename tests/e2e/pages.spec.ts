@@ -59,7 +59,18 @@ test("不存在或沒上架的店家、商品回 404", async ({ page }) => {
 });
 
 test("sitemap 只列上架的店家與商品；robots 擋後台", async ({ request }) => {
-  const xml = await (await request.get("/sitemap.xml")).text();
+  const paths = Array.from({ length: 17 }, (_, id) => `/sitemap/${id}.xml`);
+  const parts = await Promise.all(paths.map(async (path) => {
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    const body = await response.text();
+    expect(body).toContain("<urlset");
+    return body;
+  }));
+  expect(parts[0]).not.toContain("/products/");
+  expect(parts.slice(1).join("")).not.toContain("/shops/");
+  expect(parts[1]).toContain("/products/sample-cutting-board");
+  const xml = parts.join("");
   const shops = [...xml.matchAll(/\/shops\/([a-z0-9-]+)</g)].map((m) => m[1]).sort();
   const products = [...xml.matchAll(/\/products\/([a-z0-9-]+)</g)].map((m) => m[1]).sort();
   expect(shops).toEqual(["sample-kitchen", "sample-soap", "sample-towel"]);
@@ -67,7 +78,8 @@ test("sitemap 只列上架的店家與商品；robots 擋後台", async ({ reque
 
   const robots = await (await request.get("/robots.txt")).text();
   for (const p of ["/admin", "/me", "/api"]) expect(robots).toContain(`Disallow: ${p}`);
-  expect(robots).toContain("sitemap.xml");
+  const urls = [...robots.matchAll(/^Sitemap: (.+)$/gm)].map((m) => new URL(m[1]).pathname);
+  expect(urls).toEqual(paths);
 });
 
 test("關於頁有錨點與資料出處；條款與隱私標示草稿", async ({ page }) => {

@@ -65,7 +65,7 @@ Supabase Free 沒有時間點還原。規格先寫好，由 Ivy 決定何時開�
 
 - `<html lang="zh-Hant-TW">`；每頁用 `generateMetadata` 給標題、描述、canonical、Open Graph（店家頁用店家照片或預設圖）。
 - 店家頁輸出 JSON-LD `LocalBusiness`（名稱、地址、縣市、網站）。評論沒有星等，不輸出 `AggregateRating`。
-- `app/sitemap.ts` 列出所有 published 店家；`app/robots.ts` 擋 `/admin`、`/me`、`/api`。
+- robots.txt 列出 /sitemap/0.xml 至 /sitemap/16.xml，擋 /admin、/me、/api、/dev。第 0 片列固定頁和全部上架店家，第 1～16 片依 UUID 首碼 0～f 列店家也已上架的公開商品。每片上限 50,000 個網址。依 id 升序每批 1,000 筆，以大於上一批末筆 id 續讀至不足一批。無設定用範例資料。
 - 店家網址用 slug（例如 `/shops/abc-towel`），改名時舊 slug 留著 301 轉址（階段 2 再做也可以）。
 - 隱藏或下架的頁面回 404，並從 sitemap 移除。
 
